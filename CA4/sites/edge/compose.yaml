@@ -1,0 +1,45 @@
+name: ${PROJECT_NAME}-edge
+
+services:
+  producer:
+    build:
+      context: ../../apps/producer
+
+    restart: unless-stopped
+
+    mem_limit: 256m
+    cpus: 0.5
+
+    environment:
+      KAFKA_BROKER: "${KAFKA_EDGE_HOST}:${KAFKA_EDGE_PORT}"
+      KAFKA_TOPIC: ${KAFKA_TOPIC}
+      KAFKA_SECURITY_PROTOCOL: SSL
+      KAFKA_SSL_CA_FILE: /etc/ca4/ca.crt
+      PRODUCE_INTERVAL: ${PRODUCER_INTERVAL_SECONDS}
+      METRICS_PORT: ${PRODUCER_METRICS_PORT}
+      PYTHONUNBUFFERED: "1"
+
+    volumes:
+      - ../../security/runtime/client/ca.crt:/etc/ca4/ca.crt:ro
+
+    ports:
+      - "127.0.0.1:${PRODUCER_METRICS_PORT}:${PRODUCER_METRICS_PORT}"
+
+    networks:
+      - edge
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  edge:
+    driver: bridge

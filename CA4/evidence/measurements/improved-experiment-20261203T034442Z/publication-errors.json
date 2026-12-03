@@ -1,0 +1,42 @@
+[
+  {
+    "timestamp": "2026-12-03T03:44:55.488273+00:00",
+    "service": "producer",
+    "level": "ERROR",
+    "message": "Failed to publish event",
+    "topic": "auth-events",
+    "event_id": "d51e4da2-bed6-4122-8e45-5158935a9c9b",
+    "error_type": "KafkaTimeoutError",
+    "error": "KafkaTimeoutError: Timeout after waiting for 10 secs."
+  },
+  {
+    "timestamp": "2026-12-03T03:45:06.501259+00:00",
+    "service": "producer",
+    "level": "ERROR",
+    "message": "Failed to publish event",
+    "topic": "auth-events",
+    "event_id": "c0715957-5863-41b8-b134-119631d225bb",
+    "error_type": "KafkaTimeoutError",
+    "error": "KafkaTimeoutError: Timeout after waiting for 10 secs."
+  },
+  {
+    "timestamp": "2026-12-03T03:45:17.520866+00:00",
+    "service": "producer",
+    "level": "ERROR",
+    "message": "Failed to publish event",
+    "topic": "auth-events",
+    "event_id": "d39a58d4-18e4-4bfe-9138-5d2333397d3b",
+    "error_type": "KafkaTimeoutError",
+    "error": "KafkaTimeoutError: Timeout after waiting for 10 secs."
+  },
+  {
+    "timestamp": "2026-12-03T03:45:28.536131+00:00",
+    "service": "producer",
+    "level": "ERROR",
+    "message": "Failed to publish event",
+    "topic": "auth-events",
+    "event_id": "a2282507-528d-469b-b3e5-995077efe606",
+    "error_type": "KafkaTimeoutError",
+    "error": "KafkaTimeoutError: Timeout after waiting for 10 secs."
+  }
+]

@@ -1,0 +1,73 @@
+flowchart LR
+
+    subgraph EDGE["Site 1 - Local macOS Edge"]
+        P["Python Producer - Docker Desktop"]
+        M["Metrics - localhost:8000"]
+        U["Local REST Client"]
+        T["SSH Client - Loopback Forwarding"]
+
+        P --> M
+        P -->|"Kafka TLS - 19094"| T
+        U -->|"HTTP - 18080"| T
+    end
+
+    subgraph AWS["Site 2 - AWS VPC 10.40.0.0/16"]
+
+        IGW["Internet Gateway"]
+        RT["Public Route Table - 0.0.0.0/0 via IGW"]
+
+        subgraph SUBNET["Public Subnet 10.40.1.0/24"]
+
+            SG["Security Group - TCP 22 from authorized /32"]
+
+            subgraph EC2["AWS EC2 Instance"]
+
+                SSH["SSH Server - TCP 22"]
+                KF["Loopback Kafka - 127.0.0.1:9095"]
+                RF["Loopback REST - 127.0.0.1:8080"]
+
+                subgraph DOCKER["Cloud Docker Compose Network"]
+
+                    K["Kafka 4.3.1 - TLS 9094 - 3 partitions"]
+                    C["Python Threat Processor"]
+                    R["Flask REST API"]
+                    D["MongoDB 7.0.48 - TLS 27017"]
+                    KV[("Kafka Named Volume")]
+                    MV[("MongoDB Named Volume")]
+
+                    K -->|"TLS consumption"| C
+                    C -->|"Authenticated TLS"| D
+                    C --- R
+                    R --> D
+                    K --- KV
+                    D --- MV
+                end
+
+                SSH --> KF
+                SSH --> RF
+                KF --> K
+                RF --> R
+            end
+
+            SG --> SSH
+        end
+
+        IGW --- RT
+        IGW --> SG
+    end
+
+    T <-->|"Encrypted SSH over TCP 22"| IGW
+
+    I["Terraform"] -.-> AWS
+    A["Makefile and Bash Automation"] -.-> EDGE
+    A -.-> EC2
+
+    classDef edge fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef cloud fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef storage fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef security fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+
+    class P,M,U edge
+    class K,C,R,D cloud
+    class KV,MV storage
+    class T,SSH,SG,KF,RF security

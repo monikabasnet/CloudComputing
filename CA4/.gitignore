@@ -1,0 +1,55 @@
+# AWS and local credentials
+.aws/
+credentials
+credentials.json
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+config/*.local.env
+config/secrets.env
+
+# Generated security material
+security/generated/
+security/secrets/
+*.pem
+*.key
+*.p12
+*.jks
+*.crt
+*.csr
+*.srl
+
+# Terraform generated files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+*.tfplan
+crash.log
+crash.*.log
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local runtime files
+.runtime/
+*.pid
+*.sock
+*.log
+*.archive
+*.archive.gz
+
+# Operating system files
+.DS_Store
+
+# Runtime TLS material
+security/runtime/
