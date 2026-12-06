@@ -158,7 +158,6 @@ def main():
             log_event(
                 "ERROR",
                 "Failed to publish event",
-                event_id=event["event_id"],
                 error_type=type(error).__name__,
                 error=str(error)
             )

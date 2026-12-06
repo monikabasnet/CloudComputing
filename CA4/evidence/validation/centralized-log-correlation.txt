@@ -1,0 +1,11 @@
+===== CENTRALIZED LOG CORRELATION =====
+Edge producer events found: 500
+Cloud processor events found: 374
+Matching event IDs: 374
+Selected event ID: 3b4101e4-293f-4846-b23c-3a6abf65d3ab
+Edge publication timestamp: 2026-12-06T09:11:23.166258+00:00
+Cloud processing timestamp: 2026-12-06T09:11:23.174300+00:00
+Event ID correlation: PASS
+Kafka partition correlation: PASS
+Kafka offset correlation: PASS
+===== CROSS-SITE LOG CORRELATION: PASS =====

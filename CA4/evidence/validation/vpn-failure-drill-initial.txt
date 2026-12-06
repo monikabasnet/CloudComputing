@@ -1,0 +1,44 @@
+===== BASELINE CONNECTIVITY =====
+2026-12-06T09:30:31Z,baseline,UP,885.49
+2026-12-06T09:30:34Z,baseline,UP,469.07
+2026-12-06T09:30:37Z,baseline,UP,517.93
+2026-12-06T09:30:39Z,baseline,UP,485.38
+2026-12-06T09:30:42Z,baseline,UP,599.27
+===== VPN FAILURE INJECTION =====
+VPN interface disabled
+Failure timestamp: Sun Dec  6 09:30:45 UTC 2026
+Planned outage: 75 seconds
+2026-12-06T09:30:45Z,outage,DOWN,3191.5
+2026-12-06T09:30:50Z,outage,DOWN,3157.96
+2026-12-06T09:30:55Z,outage,DOWN,3199.96
+2026-12-06T09:31:01Z,outage,DOWN,3272.8
+2026-12-06T09:31:06Z,outage,DOWN,3254.91
+2026-12-06T09:31:11Z,outage,DOWN,3300.85
+2026-12-06T09:31:17Z,outage,DOWN,3502.44
+2026-12-06T09:31:22Z,outage,DOWN,3604.75
+2026-12-06T09:31:28Z,outage,DOWN,3497.37
+2026-12-06T09:31:34Z,outage,DOWN,3494.7
+2026-12-06T09:31:39Z,outage,DOWN,3492.71
+2026-12-06T09:31:45Z,outage,DOWN,3210.96
+2026-12-06T09:31:50Z,outage,DOWN,3211.58
+2026-12-06T09:31:55Z,outage,DOWN,3219.17
+===== VPN RECOVERY ACTION =====
+VPN interface enabled
+2026-12-06T09:32:01Z,recovery,UP,322.83
+===== POST-RECOVERY STABILITY =====
+2026-12-06T09:32:02Z,post-recovery,UP,162.75
+2026-12-06T09:32:04Z,post-recovery,UP,266.77
+2026-12-06T09:32:06Z,post-recovery,UP,196.8
+2026-12-06T09:32:09Z,post-recovery,UP,297.38
+2026-12-06T09:32:11Z,post-recovery,UP,269.43
+===== RESILIENCE MEASUREMENTS =====
+Failure injection to first successful REST probe: 77 seconds
+VPN restoration to first successful REST probe: 1 seconds
+baseline: 5 successful, 0 failed
+outage: 0 successful, 14 failed
+recovery: 1 successful, 0 failed
+post-recovery: 5 successful, 0 failed
+Failure observation: PASS
+REST recovery: PASS
+Post-recovery stability: PASS
+===== VPN FAILURE AND REST RECOVERY: PASS =====

@@ -65,3 +65,23 @@ variable "ssh_public_key_path" {
   description = "Local SSH public key file"
   type        = string
 }
+
+variable "vpn_port" {
+  description = "WireGuard UDP listening port"
+  type        = number
+
+  validation {
+    condition     = var.vpn_port >= 1 && var.vpn_port <= 65535
+    error_message = "VPN port must be between 1 and 65535."
+  }
+}
+
+variable "ami_id" {
+  description = "Pinned and tested Ubuntu AMI"
+  type        = string
+
+  validation {
+    condition     = can(regex("^ami-[a-f0-9]+$", var.ami_id))
+    error_message = "A valid AMI identifier is required."
+  }
+}

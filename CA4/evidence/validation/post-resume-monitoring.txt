@@ -1,0 +1,5 @@
+cloud-kafka UP
+cloud-processor UP
+edge-producer UP
+prometheus UP
+===== POST-RESUME MONITORING: PASS =====

@@ -1,0 +1,43 @@
+===== CA4 CENTRAL CONFIGURATION VALIDATION =====
+Kubernetes network overlap: NONE
+VPN subnet overlap: NONE
+VPN endpoint addressing: PASS
+Configured outage: 75 seconds
+Baseline probes: 5
+Post-recovery probes: 5
+Recovery timeout: 180 seconds
+===== BASH SYNTAX VALIDATION =====
+All Bash scripts: PASS
+===== CENTRAL CONFIGURATION VALIDATION: PASS =====
+Rendered: observability/alertmanager/alertmanager.yaml
+Rendered: observability/alloy/cloud.yaml
+Rendered: observability/alloy/edge.yaml
+Rendered: observability/grafana/dashboard-provider.yaml
+Rendered: observability/grafana/grafana.yaml
+Rendered: observability/kafka-exporter/exporter.yaml
+Rendered: observability/loki/loki.yaml
+Rendered: observability/prometheus/alert-rules.yaml
+Rendered: observability/prometheus/prometheus.yaml
+Rendered: security/networkpolicies/cloud.yaml
+Rendered: security/networkpolicies/edge.yaml
+Rendered: security/networkpolicies/kafka-ingress.yaml
+Rendered: security/networkpolicies/loki-ingress.yaml
+Rendered: security/networkpolicies/producer-egress.yaml
+Rendered: sites/cloud/kubernetes/kafka-service.yaml
+Rendered: sites/cloud/kubernetes/kafka-statefulset.yaml
+Rendered: sites/cloud/kubernetes/mongodb-statefulset.yaml
+Rendered: sites/cloud/kubernetes/processor-deployment.yaml
+Rendered: sites/cloud/kubernetes/processor-rbac.yaml
+Rendered: sites/cloud/kubernetes/vpn-services.yaml
+Rendered: sites/edge/kubernetes/producer-deployment.yaml
+Rendered: sites/edge/kubernetes/producer-metrics-service.yaml
+Rendered manifests: 22
+Undefined configuration references: NONE
+Unresolved placeholders: NONE
+===== CONFIGURATION RENDERING: PASS =====
+===== DEFAULT MANIFEST EQUIVALENCE =====
+Matching manifests: 22/22
+Default manifest equivalence: PASS
+===== GENERATED FILE GIT PROTECTION =====
+Generated manifests excluded from Git: PASS
+===== UNIFIED CONFIGURATION VALIDATION: PASS =====

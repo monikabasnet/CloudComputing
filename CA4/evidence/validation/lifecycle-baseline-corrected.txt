@@ -1,0 +1,65 @@
+===== CORRECTED LIFECYCLE BASELINE =====
+Sun Dec  6 22:21:49 UTC 2026
+===== CLOUD HOST IDENTITY VERIFICATION =====
+Cloud host public key: MATCH
+Existing host registration preserved
+Strict SSH verification: PASS
+===== CLOUD HOST IDENTITY VERIFICATION: PASS =====
+===== CA4 END-TO-END PIPELINE VALIDATION =====
+===== EDGE PRODUCER =====
+{
+  "timestamp": "2026-12-06T22:21:54.427423+00:00",
+  "service": "producer",
+  "level": "INFO",
+  "message": "Event published successfully",
+  "topic": "auth-events",
+  "event_id": "98b98cc3-b583-42a7-bc8a-68dd45888319",
+  "partition": 0,
+  "offset": 3381
+}
+===== CLOUD PROCESSOR =====
+{
+  "timestamp": "2026-12-06T22:21:54.480846+00:00",
+  "service": "processor",
+  "level": "INFO",
+  "message": "Event processed and stored",
+  "topic": "auth-events",
+  "event_id": "98b98cc3-b583-42a7-bc8a-68dd45888319",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "failed_attempts": 690,
+  "mongodb_id": "6b15e002cdffeb512ced44aa",
+  "partition": 0,
+  "offset": 3381
+}
+===== REST RESPONSE OVER VPN =====
+{
+  "event_id": "98b98cc3-b583-42a7-bc8a-68dd45888319",
+  "failed_attempts": 690,
+  "source_ip": "192.0.2.15",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "success": false,
+  "timestamp": "2026-12-06T22:21:54.385993+00:00",
+  "username": "alice"
+}
+===== EVENT CORRELATION =====
+Event ID: 98b98cc3-b583-42a7-bc8a-68dd45888319
+Matching events: 30
+Kafka partition: 0
+Kafka offset: 3381
+MongoDB document: 6b15e002cdffeb512ced44aa
+Event ID correlation: PASS
+Partition and offset correlation: PASS
+Threat classification correlation: PASS
+===== END-TO-END PIPELINE: PASS =====
+===== CENTRALIZED LOG CORRELATION =====
+Edge producer events found: 480
+Cloud processor events found: 367
+Matching event IDs: 367
+Selected event ID: 25eb2724-5145-4af8-9471-3073dc9caef7
+Edge publication timestamp: 2026-12-06T22:21:57.575539+00:00
+Cloud processing timestamp: 2026-12-06T22:21:57.629522+00:00
+Event ID correlation: PASS
+Kafka partition correlation: PASS
+Kafka offset correlation: PASS
+===== CROSS-SITE LOG CORRELATION: PASS =====
+===== CORRECTED LIFECYCLE BASELINE: PASS =====

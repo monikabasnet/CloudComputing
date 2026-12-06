@@ -1,0 +1,120 @@
+===== CA4 FINAL SECURITY VALIDATION =====
+===== CLOUD NETWORK POLICIES =====
+NAMESPACE   NAME                          POD-SELECTOR    AGE
+ca4         kafka-restricted-ingress      app=kafka       18m
+ca4         mongodb-restricted-ingress    app=mongodb     11h
+ca4         processor-restricted-egress   app=processor   11h
+===== EDGE NETWORK POLICIES =====
+NAMESPACE    NAME                                  POD-SELECTOR   AGE
+ca4          producer-metrics-restricted-ingress   app=producer   11h
+ca4          producer-restricted-egress            app=producer   11h
+monitoring   loki-restricted-ingress               app=loki       17m
+===== CLOUD SECRETS ENCRYPTION =====
+Encryption Status: Enabled
+Current Rotation Stage: start
+Server Encryption Hashes: All hashes match
+
+Active  Key Type  Name
+------  --------  ----
+ *      AES-CBC   aescbckey
+
+===== APPLICATION NETWORK ISOLATION =====
+===== CA4 NETWORK ISOLATION TESTS =====
+===== AUTHORIZED PROCESSOR CONNECTIONS =====
+Processor to mongodb:27017: ALLOWED
+Processor to kafka-0.kafka.ca4.svc.cluster.local:9094: ALLOWED
+===== UNAUTHORIZED CLOUD DATABASE ACCESS =====
+command terminated with exit code 1
+Cloud probe to MongoDB: connection unsuccessful
+===== UNAUTHORIZED EDGE DATABASE ACCESS =====
+command terminated with exit code 1
+Edge probe to MongoDB: connection unsuccessful
+===== UNAUTHORIZED PRODUCER METRICS ACCESS =====
+wget: can't connect to remote host (10.43.58.148): Connection refused
+command terminated with exit code 1
+Edge probe to producer metrics: connection unsuccessful
+===== NETWORK ISOLATION PROBES COMPLETE =====
+===== KAFKA TLS VALIDATION =====
+===== KAFKA TLS SECURITY ENFORCEMENT =====
+===== TRUSTED CA TEST =====
+Negotiated TLS version: TLSv1.3
+Trusted CA and correct identity: PASS
+===== UNTRUSTED CA TEST =====
+Untrusted certificate rejected: PASS
+===== INCORRECT HOSTNAME TEST =====
+Incorrect hostname rejected: PASS
+===== KAFKA TLS TRUST ENFORCEMENT: PASS =====
+===== KAFKA PLAINTEXT REJECTION TEST =====
+Plaintext Kafka connection unsuccessful: PASS
+===== KAFKA PLAINTEXT REJECTION: PASS =====
+===== MONGODB TLS VALIDATION =====
+===== MONGODB TLS AND AUTHENTICATION ENFORCEMENT =====
+===== TRUSTED TLS AND AUTHENTICATION =====
+Trusted TLS and authorized database access: PASS
+===== UNTRUSTED CERTIFICATE TEST =====
+Untrusted MongoDB certificate rejected: PASS
+===== PLAINTEXT CONNECTION TEST =====
+Plaintext connection unsuccessful: ServerSelectionTimeoutError
+===== INVALID AUTHENTICATION TEST =====
+Invalid database credentials rejected: PASS
+===== MONGODB TLS AND AUTHENTICATION: PASS =====
+===== APPLICATION HEALTH VALIDATION =====
+===== CA4 END-TO-END PIPELINE VALIDATION =====
+===== EDGE PRODUCER =====
+{
+  "timestamp": "2026-12-06T21:20:38.889145+00:00",
+  "service": "producer",
+  "level": "INFO",
+  "message": "Event published successfully",
+  "topic": "auth-events",
+  "event_id": "304e65f0-4821-487d-b159-05cbfd6031d8",
+  "partition": 1,
+  "offset": 2401
+}
+===== CLOUD PROCESSOR =====
+{
+  "timestamp": "2026-12-06T21:20:38.911534+00:00",
+  "service": "processor",
+  "level": "INFO",
+  "message": "Event processed and stored",
+  "topic": "auth-events",
+  "event_id": "304e65f0-4821-487d-b159-05cbfd6031d8",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "failed_attempts": 1541,
+  "mongodb_id": "6b15d1a6015bd72deafa5766",
+  "partition": 1,
+  "offset": 2401
+}
+===== REST RESPONSE OVER VPN =====
+{
+  "event_id": "304e65f0-4821-487d-b159-05cbfd6031d8",
+  "failed_attempts": 1541,
+  "source_ip": "192.0.2.15",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "success": false,
+  "timestamp": "2026-12-06T21:20:38.863222+00:00",
+  "username": "alice"
+}
+===== EVENT CORRELATION =====
+Event ID: 304e65f0-4821-487d-b159-05cbfd6031d8
+Matching events: 30
+Kafka partition: 1
+Kafka offset: 2401
+MongoDB document: 6b15d1a6015bd72deafa5766
+Event ID correlation: PASS
+Partition and offset correlation: PASS
+Threat classification correlation: PASS
+===== END-TO-END PIPELINE: PASS =====
+===== CENTRALIZED LOGGING VALIDATION =====
+===== CENTRALIZED LOG CORRELATION =====
+Edge producer events found: 500
+Cloud processor events found: 372
+Matching event IDs: 372
+Selected event ID: 4fdc0e9d-ef97-4763-a79d-88d5fe9a6c19
+Edge publication timestamp: 2026-12-06T21:20:43.033057+00:00
+Cloud processing timestamp: 2026-12-06T21:20:43.052485+00:00
+Event ID correlation: PASS
+Kafka partition correlation: PASS
+Kafka offset correlation: PASS
+===== CROSS-SITE LOG CORRELATION: PASS =====
+===== CA4 SECURITY VALIDATION SUITE: PASS =====

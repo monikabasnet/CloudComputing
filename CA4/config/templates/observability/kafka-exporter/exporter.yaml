@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-exporter
+  namespace: @@MONITORING_NAMESPACE@@
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-exporter
+  template:
+    metadata:
+      labels:
+        app: kafka-exporter
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kafka-exporter
+          image: danielqsj/kafka-exporter:v1.9.0
+          args:
+            - --kafka.server=kafka-0.kafka.@@APP_NAMESPACE@@.svc.cluster.local:@@KAFKA_INTERNAL_PORT@@
+            - --tls.enabled
+            - --tls.ca-file=/etc/kafka-ca/ca.crt
+            - --web.listen-address=:@@KAFKA_EXPORTER_PORT@@
+          ports:
+            - name: metrics
+              containerPort: @@KAFKA_EXPORTER_PORT@@
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: @@KAFKA_EXPORTER_PORT@@
+            initialDelaySeconds: 10
+          volumeMounts:
+            - name: kafka-ca
+              mountPath: /etc/kafka-ca
+              readOnly: true
+      volumes:
+        - name: kafka-ca
+          secret:
+            secretName: kafka-exporter-ca
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-exporter
+  namespace: @@MONITORING_NAMESPACE@@
+spec:
+  type: ClusterIP
+  externalIPs:
+    - @@VPN_CLOUD_IP@@
+  selector:
+    app: kafka-exporter
+  ports:
+    - name: metrics
+      port: @@KAFKA_EXPORTER_PORT@@
+      targetPort: @@KAFKA_EXPORTER_PORT@@

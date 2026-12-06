@@ -1,0 +1,31 @@
+===== CA4 DEPLOYMENT ORCHESTRATOR =====
+Mode: DEPLOYMENT PREVIEW
+Prerequisite: Provisioned EC2 and independently verified host identity
+01. preflight.sh
+02. render-config.sh
+03. setup-edge-cluster.sh
+04. bootstrap-cloud-ssh.sh
+05. setup-cloud-cluster.sh
+06. create-namespaces.sh
+07. setup-edge-gateway.sh
+08. generate-vpn-keys.sh
+09. start-vpn.sh
+10. deploy-vpn-probes.sh
+11. verify-vpn.sh
+12. verify-pod-routing.sh
+13. ensure-tls.sh
+14. bootstrap-secrets.sh
+15. bootstrap-config.sh
+16. build-images.sh
+17. import-images.sh
+18. deploy-cloud-data.sh
+19. bootstrap-kafka-topic.sh
+20. bootstrap-mongodb-user.sh
+21. deploy-applications.sh
+22. deploy-observability.sh
+23. deploy-networkpolicies.sh
+24. verify.sh
+Deployment stages: 24
+Infrastructure changes: NONE
+Application changes: NONE
+===== DEPLOYMENT PREVIEW: PASS =====

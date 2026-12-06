@@ -1,0 +1,11 @@
+===== KAFKA TLS SECURITY ENFORCEMENT =====
+===== TRUSTED CA TEST =====
+Negotiated TLS version: TLSv1.3
+Trusted CA and correct identity: PASS
+===== UNTRUSTED CA TEST =====
+Untrusted certificate rejected: PASS
+===== INCORRECT HOSTNAME TEST =====
+Incorrect hostname rejected: PASS
+===== KAFKA TLS TRUST ENFORCEMENT: PASS =====
+===== KAFKA PLAINTEXT REJECTION TEST =====
+command terminated with exit code 137

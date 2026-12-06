@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producer
+  namespace: @@APP_NAMESPACE@@
+  labels:
+    app: producer
+    version: ca4
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: producer
+  template:
+    metadata:
+      labels:
+        app: producer
+        version: ca4
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/path: /metrics
+        prometheus.io/port: '@@PRODUCER_METRICS_PORT@@'
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+      - name: wait-for-kafka
+        image: busybox:1.36
+        command:
+        - sh
+        - -c
+        - "until nc -z @@VPN_CLOUD_IP@@ @@KAFKA_VPN_PORT@@; do\n  echo \"Waiting for Kafka TLS port...\"\n\
+          \  sleep 3\ndone\necho \"Kafka TLS port is reachable.\"\n"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+      containers:
+      - name: producer
+        image: @@PRODUCER_IMAGE@@
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: producer-config
+        ports:
+        - name: metrics
+          containerPort: @@PRODUCER_METRICS_PORT@@
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: metrics
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: metrics
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: KAFKA_SECURITY_PROTOCOL
+          value: SSL
+        - name: KAFKA_SSL_CA_FILE
+          value: /etc/kafka-ca/ca.crt
+        volumeMounts:
+        - name: kafka-client-ca
+          mountPath: /etc/kafka-ca
+          readOnly: true
+      volumes:
+      - name: kafka-client-ca
+        secret:
+          secretName: kafka-client-ca

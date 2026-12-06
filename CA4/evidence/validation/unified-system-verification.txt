@@ -1,0 +1,225 @@
+===== CA4 UNIFIED SYSTEM VERIFICATION =====
+
+===== RUNNING: validate-config.sh =====
+===== CA4 CENTRAL CONFIGURATION VALIDATION =====
+Kubernetes network overlap: NONE
+VPN subnet overlap: NONE
+VPN endpoint addressing: PASS
+===== CLUSTER-WIDE NETWORK VALIDATION =====
+Edge node subnet membership: PASS
+Cloud node subnet membership: PASS
+Cluster-wide network overlap: NONE
+===== CLUSTER-WIDE NETWORK VALIDATION: PASS =====
+Configured outage: 75 seconds
+Baseline probes: 5
+Post-recovery probes: 5
+Recovery timeout: 180 seconds
+===== BASH SYNTAX VALIDATION =====
+All Bash scripts: PASS
+===== CENTRAL CONFIGURATION VALIDATION: PASS =====
+
+===== RUNNING: verify-vpn.sh =====
+===== EDGE VPN ROUTING =====
+10.52.0.0/24 scope link
+10.200.0.0/24 proto kernel scope link src 10.200.0.2
+===== CLOUD VPN ROUTING =====
+10.42.0.0/24 scope link
+10.200.0.0/24 proto kernel scope link src 10.200.0.1
+===== EDGE TO CLOUD CONNECTIVITY =====
+PING 10.200.0.1 (10.200.0.1) 56(84) bytes of data.
+64 bytes from 10.200.0.1: icmp_seq=1 ttl=64 time=23.0 ms
+64 bytes from 10.200.0.1: icmp_seq=2 ttl=64 time=21.2 ms
+64 bytes from 10.200.0.1: icmp_seq=3 ttl=64 time=26.4 ms
+
+--- 10.200.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 21.228/23.567/26.430/2.155 ms
+===== CLOUD TO EDGE CONNECTIVITY =====
+PING 10.200.0.2 (10.200.0.2) 56(84) bytes of data.
+64 bytes from 10.200.0.2: icmp_seq=1 ttl=64 time=24.6 ms
+64 bytes from 10.200.0.2: icmp_seq=2 ttl=64 time=31.5 ms
+64 bytes from 10.200.0.2: icmp_seq=3 ttl=64 time=20.9 ms
+
+--- 10.200.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 20.895/25.646/31.472/4.384 ms
+===== WIREGUARD HANDSHAKE VALIDATION =====
+Edge handshake: PASS
+Cloud handshake: PASS
+===== VPN GATEWAY VERIFICATION: PASS =====
+
+===== RUNNING: verify-pod-routing.sh =====
+===== CROSS-SITE POD NETWORK =====
+Edge pod: 10.42.0.5
+Cloud pod: 10.52.0.21
+===== EDGE POD TO CLOUD POD =====
+PING 10.52.0.21 (10.52.0.21): 56 data bytes
+64 bytes from 10.52.0.21: seq=0 ttl=62 time=22.217 ms
+64 bytes from 10.52.0.21: seq=1 ttl=62 time=22.642 ms
+64 bytes from 10.52.0.21: seq=2 ttl=62 time=25.926 ms
+
+--- 10.52.0.21 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 22.217/23.595/25.926 ms
+===== EDGE TO CLOUD HTTP =====
+CA4 VPN connectivity successful
+===== CLOUD POD TO EDGE POD =====
+PING 10.42.0.5 (10.42.0.5): 56 data bytes
+64 bytes from 10.42.0.5: seq=0 ttl=62 time=22.543 ms
+64 bytes from 10.42.0.5: seq=1 ttl=62 time=62.615 ms
+64 bytes from 10.42.0.5: seq=2 ttl=62 time=89.790 ms
+
+--- 10.42.0.5 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 22.543/58.316/89.790 ms
+===== CLOUD TO EDGE HTTP =====
+CA4 VPN connectivity successful
+===== BIDIRECTIONAL POD CONNECTIVITY: PASS =====
+
+===== RUNNING: verify-security.sh =====
+===== CA4 FINAL SECURITY VALIDATION =====
+===== CLOUD NETWORK POLICIES =====
+NAMESPACE   NAME                          POD-SELECTOR    AGE
+ca4         kafka-restricted-ingress      app=kafka       51m
+ca4         mongodb-restricted-ingress    app=mongodb     12h
+ca4         processor-restricted-egress   app=processor   12h
+===== EDGE NETWORK POLICIES =====
+NAMESPACE    NAME                                  POD-SELECTOR   AGE
+ca4          producer-metrics-restricted-ingress   app=producer   12h
+ca4          producer-restricted-egress            app=producer   12h
+monitoring   loki-restricted-ingress               app=loki       50m
+===== CLOUD SECRETS ENCRYPTION =====
+Encryption Status: Enabled
+Current Rotation Stage: start
+Server Encryption Hashes: All hashes match
+
+Active  Key Type  Name
+------  --------  ----
+ *      AES-CBC   aescbckey
+
+===== APPLICATION NETWORK ISOLATION =====
+===== CA4 NETWORK ISOLATION TESTS =====
+===== AUTHORIZED PROCESSOR CONNECTIONS =====
+Processor to mongodb:27017: ALLOWED
+Processor to kafka-0.kafka.ca4.svc.cluster.local:9094: ALLOWED
+===== UNAUTHORIZED CLOUD DATABASE ACCESS =====
+command terminated with exit code 1
+Cloud probe to MongoDB: connection unsuccessful
+===== UNAUTHORIZED EDGE DATABASE ACCESS =====
+command terminated with exit code 1
+Edge probe to MongoDB: connection unsuccessful
+===== UNAUTHORIZED PRODUCER METRICS ACCESS =====
+wget: can't connect to remote host (10.43.58.148): Connection refused
+command terminated with exit code 1
+Edge probe to producer metrics: connection unsuccessful
+===== NETWORK ISOLATION PROBES COMPLETE =====
+===== KAFKA TLS VALIDATION =====
+===== KAFKA TLS SECURITY ENFORCEMENT =====
+===== TRUSTED CA TEST =====
+Negotiated TLS version: TLSv1.3
+Trusted CA and correct identity: PASS
+===== UNTRUSTED CA TEST =====
+Untrusted certificate rejected: PASS
+===== INCORRECT HOSTNAME TEST =====
+Incorrect hostname rejected: PASS
+===== KAFKA TLS TRUST ENFORCEMENT: PASS =====
+===== KAFKA PLAINTEXT REJECTION TEST =====
+Plaintext Kafka connection unsuccessful: PASS
+===== KAFKA PLAINTEXT REJECTION: PASS =====
+===== MONGODB TLS VALIDATION =====
+===== MONGODB TLS AND AUTHENTICATION ENFORCEMENT =====
+===== TRUSTED TLS AND AUTHENTICATION =====
+Trusted TLS and authorized database access: PASS
+===== UNTRUSTED CERTIFICATE TEST =====
+Untrusted MongoDB certificate rejected: PASS
+===== PLAINTEXT CONNECTION TEST =====
+Plaintext connection unsuccessful: ServerSelectionTimeoutError
+===== INVALID AUTHENTICATION TEST =====
+Invalid database credentials rejected: PASS
+===== MONGODB TLS AND AUTHENTICATION: PASS =====
+===== APPLICATION HEALTH VALIDATION =====
+===== CA4 END-TO-END PIPELINE VALIDATION =====
+===== EDGE PRODUCER =====
+{
+  "timestamp": "2026-12-06T21:53:31.131192+00:00",
+  "service": "producer",
+  "level": "INFO",
+  "message": "Event published successfully",
+  "topic": "auth-events",
+  "event_id": "96116659-3514-477e-b5ce-a00248026568",
+  "partition": 2,
+  "offset": 3097
+}
+===== CLOUD PROCESSOR =====
+{
+  "timestamp": "2026-12-06T21:53:31.159131+00:00",
+  "service": "processor",
+  "level": "INFO",
+  "message": "Event processed and stored",
+  "topic": "auth-events",
+  "event_id": "96116659-3514-477e-b5ce-a00248026568",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "failed_attempts": 3421,
+  "mongodb_id": "6b15d95b015bd72deafa5ebe",
+  "partition": 2,
+  "offset": 3097
+}
+===== REST RESPONSE OVER VPN =====
+{
+  "event_id": "96116659-3514-477e-b5ce-a00248026568",
+  "failed_attempts": 3421,
+  "source_ip": "192.0.2.15",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "success": false,
+  "timestamp": "2026-12-06T21:53:31.104015+00:00",
+  "username": "alice"
+}
+===== EVENT CORRELATION =====
+Event ID: 96116659-3514-477e-b5ce-a00248026568
+Matching events: 30
+Kafka partition: 2
+Kafka offset: 3097
+MongoDB document: 6b15d95b015bd72deafa5ebe
+Event ID correlation: PASS
+Partition and offset correlation: PASS
+Threat classification correlation: PASS
+===== END-TO-END PIPELINE: PASS =====
+===== CENTRALIZED LOGGING VALIDATION =====
+===== CENTRALIZED LOG CORRELATION =====
+Edge producer events found: 500
+Cloud processor events found: 375
+Matching event IDs: 375
+Selected event ID: 6f4667f4-ccd8-4611-af79-7bf4d3b35883
+Edge publication timestamp: 2026-12-06T21:53:35.272606+00:00
+Cloud processing timestamp: 2026-12-06T21:53:35.299325+00:00
+Event ID correlation: PASS
+Kafka partition correlation: PASS
+Kafka offset correlation: PASS
+===== CROSS-SITE LOG CORRELATION: PASS =====
+===== CA4 SECURITY VALIDATION SUITE: PASS =====
+===== EDGE WORKLOAD STATUS =====
+NAME                        READY   STATUS    RESTARTS   AGE
+producer-7969947794-gzbqq   1/1     Running   0          13h
+vpn-probe                   1/1     Running   0          14h
+NAME                            READY   STATUS    RESTARTS   AGE
+alertmanager-69b7d887cf-xkzt5   1/1     Running   0          12h
+alloy-7d55d9d7dd-wwqkx          1/1     Running   0          12h
+grafana-546c56ddc5-6zhq8        1/1     Running   0          12h
+loki-78698c4dbf-584zm           1/1     Running   0          12h
+prometheus-757bc4ccc7-bg4c9     1/1     Running   0          12h
+===== CLOUD WORKLOAD STATUS =====
+NAME                         READY   STATUS    RESTARTS      AGE
+kafka-0                      1/1     Running   1 (11h ago)   13h
+mongodb-0                    1/1     Running   1 (11h ago)   13h
+processor-6987c7d94d-rbdrs   1/1     Running   1 (73m ago)   13h
+vpn-probe                    1/1     Running   1 (73m ago)   14h
+NAME                              READY   STATUS    RESTARTS      AGE
+alloy-6bc949d889-qcwhw            1/1     Running   0             56m
+kafka-exporter-7c855dcdfb-964gj   1/1     Running   2 (73m ago)   13h
+===== PROMETHEUS TARGET VALIDATION =====
+cloud-kafka UP
+cloud-processor UP
+edge-producer UP
+prometheus UP
+Required monitoring targets: PASS
+===== CA4 UNIFIED SYSTEM VERIFICATION: PASS =====

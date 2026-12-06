@@ -1,0 +1,145 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kafka
+  namespace: @@APP_NAMESPACE@@
+
+spec:
+  serviceName: kafka
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: kafka
+
+  template:
+    metadata:
+      labels:
+        app: kafka
+
+    spec:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+
+      containers:
+        - name: kafka
+          image: @@KAFKA_IMAGE@@
+
+          ports:
+
+            - containerPort: @@KAFKA_CONTROLLER_PORT@@
+              name: controller
+            - containerPort: @@KAFKA_INTERNAL_PORT@@
+              name: kafka-tls
+            - containerPort: @@KAFKA_VPN_PORT@@
+              name: kafka-vpn
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              cpu: "1"
+              memory: 1280Mi
+
+          env:
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xms@@KAFKA_HEAP_MIN@@ -Xmx@@KAFKA_HEAP_MAX@@"
+
+            - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
+              value: "false"
+
+            - name: KAFKA_LOG_RETENTION_HOURS
+              value: "@@KAFKA_LOG_RETENTION_HOURS@@"
+
+            - name: KAFKA_NODE_ID
+              value: "1"
+
+            - name: KAFKA_PROCESS_ROLES
+              value: "broker,controller"
+
+            - name: KAFKA_LISTENERS
+              value: "CONTROLLER://:@@KAFKA_CONTROLLER_PORT@@,SSL://:@@KAFKA_INTERNAL_PORT@@,EDGE://:@@KAFKA_VPN_PORT@@"
+
+            - name: KAFKA_ADVERTISED_LISTENERS
+              value: "SSL://kafka-0.kafka.@@APP_NAMESPACE@@.svc.cluster.local:@@KAFKA_INTERNAL_PORT@@,EDGE://@@VPN_CLOUD_IP@@:@@KAFKA_VPN_PORT@@"
+
+            - name: KAFKA_CONTROLLER_LISTENER_NAMES
+              value: "CONTROLLER"
+
+            - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+              value: "CONTROLLER:PLAINTEXT,SSL:SSL,EDGE:SSL"
+
+            - name: KAFKA_INTER_BROKER_LISTENER_NAME
+              value: "SSL"
+
+            - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+              value: "1@kafka-0.kafka.@@APP_NAMESPACE@@.svc.cluster.local:@@KAFKA_CONTROLLER_PORT@@"
+
+            - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+              value: "1"
+
+            - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+              value: "1"
+
+            - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+              value: "1"
+
+            - name: KAFKA_LOG_DIRS
+              value: "/var/lib/kafka/data/kafka"
+
+            - name: KAFKA_SSL_KEYSTORE_TYPE
+              value: "PKCS12"
+
+            - name: KAFKA_SSL_KEYSTORE_LOCATION
+              value: "/etc/kafka/secrets/kafka.keystore.p12"
+
+            - name: KAFKA_SSL_KEYSTORE_FILENAME
+              value: "kafka.keystore.p12"
+
+            - name: KAFKA_SSL_KEY_CREDENTIALS
+              value: "key-password.txt"
+
+            - name: KAFKA_SSL_KEYSTORE_CREDENTIALS
+              value: "keystore-password.txt"
+
+            - name: KAFKA_SSL_TRUSTSTORE_TYPE
+              value: "PKCS12"
+
+            - name: KAFKA_SSL_TRUSTSTORE_LOCATION
+              value: "/etc/kafka/secrets/kafka.truststore.p12"
+
+            - name: KAFKA_SSL_TRUSTSTORE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kafka-keystore
+                  key: truststore-password.txt
+
+            - name: KAFKA_SSL_CLIENT_AUTH
+              value: "none"
+
+          volumeMounts:
+            - name: kafka-data
+              mountPath: /var/lib/kafka/data
+
+            - name: kafka-keystore
+              mountPath: /etc/kafka/secrets
+              readOnly: true
+
+      volumes:
+        - name: kafka-keystore
+          secret:
+            secretName: kafka-keystore
+            defaultMode: 0440
+
+  volumeClaimTemplates:
+    - metadata:
+        name: kafka-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 2Gi

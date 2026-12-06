@@ -1,0 +1,16 @@
+===== KAFKA INGRESS ENFORCEMENT =====
+Authorized processor to Kafka: ALLOWED
+===== CLOUD PROBE CONNECTIVITY CONTROL =====
+Cloud probe TCP control: PASS
+Unauthorized cloud probe to Kafka: unsuccessful
+===== KAFKA INGRESS PROBES: PASS =====
+
+===== LOKI INGRESS ENFORCEMENT =====
+ready
+
+Authorized Grafana to Loki: ALLOWED
+ready
+
+Cloud to Loki over VPN: ALLOWED
+Unauthorized local probe to Loki: unsuccessful
+===== LOKI INGRESS PROBES: PASS =====

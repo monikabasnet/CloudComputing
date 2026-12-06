@@ -1,0 +1,149 @@
+===== CA4 REPRODUCIBILITY VALIDATION =====
+===== CENTRAL CONFIGURATION =====
+===== CA4 CENTRAL CONFIGURATION VALIDATION =====
+Kubernetes network overlap: NONE
+VPN subnet overlap: NONE
+VPN endpoint addressing: PASS
+===== CLUSTER-WIDE NETWORK VALIDATION =====
+Edge node subnet membership: PASS
+Cloud node subnet membership: PASS
+Cluster-wide network overlap: NONE
+===== CLUSTER-WIDE NETWORK VALIDATION: PASS =====
+Configured outage: 75 seconds
+Baseline probes: 5
+Post-recovery probes: 5
+Recovery timeout: 180 seconds
+===== BASH SYNTAX VALIDATION =====
+All Bash scripts: PASS
+===== CENTRAL CONFIGURATION VALIDATION: PASS =====
+Rendered: observability/alertmanager/alertmanager.yaml
+Rendered: observability/alloy/cloud.yaml
+Rendered: observability/alloy/edge.yaml
+Rendered: observability/grafana/dashboard-provider.yaml
+Rendered: observability/grafana/grafana.yaml
+Rendered: observability/kafka-exporter/exporter.yaml
+Rendered: observability/loki/loki.yaml
+Rendered: observability/prometheus/alert-rules.yaml
+Rendered: observability/prometheus/prometheus.yaml
+Rendered: security/networkpolicies/cloud.yaml
+Rendered: security/networkpolicies/edge.yaml
+Rendered: security/networkpolicies/kafka-ingress.yaml
+Rendered: security/networkpolicies/loki-ingress.yaml
+Rendered: security/networkpolicies/producer-egress.yaml
+Rendered: sites/cloud/kubernetes/kafka-service.yaml
+Rendered: sites/cloud/kubernetes/kafka-statefulset.yaml
+Rendered: sites/cloud/kubernetes/mongodb-statefulset.yaml
+Rendered: sites/cloud/kubernetes/processor-deployment.yaml
+Rendered: sites/cloud/kubernetes/processor-rbac.yaml
+Rendered: sites/cloud/kubernetes/vpn-services.yaml
+Rendered: sites/edge/kubernetes/producer-deployment.yaml
+Rendered: sites/edge/kubernetes/producer-metrics-service.yaml
+Rendered manifests: 22
+Undefined configuration references: NONE
+Unresolved placeholders: NONE
+===== CONFIGURATION RENDERING: PASS =====
+===== CA4 CENTRAL CONFIGURATION VALIDATION =====
+Kubernetes network overlap: NONE
+VPN subnet overlap: NONE
+VPN endpoint addressing: PASS
+===== CLUSTER-WIDE NETWORK VALIDATION =====
+Edge node subnet membership: PASS
+Cloud node subnet membership: PASS
+Cluster-wide network overlap: NONE
+===== CLUSTER-WIDE NETWORK VALIDATION: PASS =====
+Configured outage: 75 seconds
+Baseline probes: 5
+Post-recovery probes: 5
+Recovery timeout: 180 seconds
+===== BASH SYNTAX VALIDATION =====
+All Bash scripts: PASS
+===== CENTRAL CONFIGURATION VALIDATION: PASS =====
+Rendered: observability/alertmanager/alertmanager.yaml
+Rendered: observability/alloy/cloud.yaml
+Rendered: observability/alloy/edge.yaml
+Rendered: observability/grafana/dashboard-provider.yaml
+Rendered: observability/grafana/grafana.yaml
+Rendered: observability/kafka-exporter/exporter.yaml
+Rendered: observability/loki/loki.yaml
+Rendered: observability/prometheus/alert-rules.yaml
+Rendered: observability/prometheus/prometheus.yaml
+Rendered: security/networkpolicies/cloud.yaml
+Rendered: security/networkpolicies/edge.yaml
+Rendered: security/networkpolicies/kafka-ingress.yaml
+Rendered: security/networkpolicies/loki-ingress.yaml
+Rendered: security/networkpolicies/producer-egress.yaml
+Rendered: sites/cloud/kubernetes/kafka-service.yaml
+Rendered: sites/cloud/kubernetes/kafka-statefulset.yaml
+Rendered: sites/cloud/kubernetes/mongodb-statefulset.yaml
+Rendered: sites/cloud/kubernetes/processor-deployment.yaml
+Rendered: sites/cloud/kubernetes/processor-rbac.yaml
+Rendered: sites/cloud/kubernetes/vpn-services.yaml
+Rendered: sites/edge/kubernetes/producer-deployment.yaml
+Rendered: sites/edge/kubernetes/producer-metrics-service.yaml
+Rendered manifests: 22
+Undefined configuration references: NONE
+Unresolved placeholders: NONE
+===== CONFIGURATION RENDERING: PASS =====
+===== DEFAULT MANIFEST EQUIVALENCE =====
+Matching manifests: 22/22
+Default manifest equivalence: PASS
+===== GENERATED FILE GIT PROTECTION =====
+Generated manifests excluded from Git: PASS
+===== UNIFIED CONFIGURATION VALIDATION: PASS =====
+===== TERRAFORM VALIDATION =====
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+===== DEPLOYMENT PREVIEW =====
+===== CA4 DEPLOYMENT ORCHESTRATOR =====
+Mode: DEPLOYMENT PREVIEW
+Prerequisite: Provisioned EC2 and independently verified host identity
+01. preflight.sh
+02. render-config.sh
+03. setup-edge-cluster.sh
+04. bootstrap-cloud-ssh.sh
+05. setup-cloud-cluster.sh
+06. create-namespaces.sh
+07. setup-edge-gateway.sh
+08. generate-vpn-keys.sh
+09. start-vpn.sh
+10. deploy-vpn-probes.sh
+11. verify-vpn.sh
+12. verify-pod-routing.sh
+13. ensure-tls.sh
+14. bootstrap-secrets.sh
+15. bootstrap-config.sh
+16. build-images.sh
+17. import-images.sh
+18. deploy-cloud-data.sh
+19. bootstrap-kafka-topic.sh
+20. bootstrap-mongodb-user.sh
+21. deploy-applications.sh
+22. deploy-observability.sh
+23. deploy-networkpolicies.sh
+24. verify.sh
+Deployment stages: 24
+Infrastructure changes: NONE
+Application changes: NONE
+===== DEPLOYMENT PREVIEW: PASS =====
+===== AUTOMATION INVENTORY =====
+Validated Bash scripts: 52
+===== SAVED EXPERIMENT EVIDENCE =====
+deployment-automation-final.txt: PASS
+final-security-validation.txt: PASS
+vpn-failure-drill.txt: PASS
+final-recovery-validation.txt: PASS
+lifecycle-resume-corrected.txt: PASS
+teardown-preview.txt: PASS
+teardown-safety-guard.txt: PASS
+===== PREVIOUS ASSIGNMENT INTEGRITY =====
+CA0-CA3 unchanged: PASS
+===== REPRODUCIBILITY SCOPE =====
+Configuration rendering: VERIFIED
+Deployment preview: VERIFIED
+Existing system runtime: VERIFIED
+VPN failure recovery: VERIFIED
+EC2 pause and resume: VERIFIED
+Teardown safety preview: VERIFIED
+Fresh deployment from scratch: NOT TESTED
+Permanent infrastructure destruction: NOT TESTED
+===== CA4 REPRODUCIBILITY VALIDATION: PASS =====
