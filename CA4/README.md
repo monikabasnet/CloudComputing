@@ -12,7 +12,6 @@ The Processor exposes a REST API for retrieving processed security events. WireG
 
 **Demo video:** [Watch the CA4 system demonstration](DEMO_VIDEO_URL)
 
-> Replace `DEMO_VIDEO_URL` with the externally hosted video URL before submission. Verify viewing permissions using a signed-out browser. Maximum duration: **4 minutes**. Follow the [official submission instructions](https://github.com/madajaju/CS5287/blob/master/doc/assignments/README.md#submission-instructions).
 
 The demonstration must show cross-site event publication and processing, a successful REST request and response, VPN failure injection, observed unavailability, recovery and a successful post-recovery check. Use the VPN drill as the primary video scenario; the 290-second EC2 recovery experiment is supplementary evidence.
 
