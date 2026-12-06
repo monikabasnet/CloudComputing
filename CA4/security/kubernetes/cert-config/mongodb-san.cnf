@@ -1,0 +1,19 @@
+[req]
+distinguished_name = dn
+req_extensions = v3_req
+prompt = no
+
+[dn]
+CN = mongodb
+
+[v3_req]
+basicConstraints = CA:FALSE
+keyUsage = digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = mongodb
+DNS.2 = mongodb.ca4
+DNS.3 = mongodb.ca4.svc.cluster.local
+DNS.4 = mongodb-0.mongodb.ca4.svc.cluster.local

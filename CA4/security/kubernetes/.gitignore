@@ -1,0 +1,6 @@
+generated/
+*.key
+*.pem
+*.p12
+*.csr
+*-password.txt
