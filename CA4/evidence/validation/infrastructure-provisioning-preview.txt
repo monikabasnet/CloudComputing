@@ -1,0 +1,11 @@
+===== CA4 INFRASTRUCTURE PROVISIONING PLAN =====
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+aws_instance.cloud: update
+aws_vpc_security_group_ingress_rule.wireguard: update
+Resources to create: 0
+Resources to update: 2
+Resources to delete: 0
+Destructive resource actions: NONE
+Infrastructure plan: NOT APPLIED
+===== INFRASTRUCTURE PLAN VALIDATION: PASS =====

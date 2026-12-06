@@ -19,7 +19,7 @@ spec:
     spec:
       initContainers:
         - name: prepare-tls
-          image: mongo:8.0.29
+          image: mongo:7.0.48
           command:
             - /bin/sh
             - -ec
@@ -55,7 +55,7 @@ spec:
 
       containers:
         - name: mongodb
-          image: mongo:8.0.29
+          image: mongo:7.0.48
 
           resources:
             requests:
@@ -123,4 +123,4 @@ spec:
         storageClassName: local-path
         resources:
           requests:
-            storage: 5Gi
+            storage: 2Gi

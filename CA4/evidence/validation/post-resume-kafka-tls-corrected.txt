@@ -1,0 +1,15 @@
+===== KAFKA TLS SECURITY ENFORCEMENT =====
+===== TRUSTED CA TEST =====
+Negotiated TLS version: TLSv1.3
+Trusted CA and correct identity: PASS
+===== UNTRUSTED CA TEST =====
+Untrusted certificate rejected: PASS
+===== INCORRECT HOSTNAME TEST =====
+Incorrect hostname rejected: PASS
+===== KAFKA TLS TRUST ENFORCEMENT: PASS =====
+===== KAFKA PLAINTEXT REJECTION TEST =====
+TCP connection established: PASS
+Response protocol: TLS fatal alert
+TLS alert description: 80
+Plaintext Kafka request rejected: PASS
+===== KAFKA PLAINTEXT REJECTION: PASS =====

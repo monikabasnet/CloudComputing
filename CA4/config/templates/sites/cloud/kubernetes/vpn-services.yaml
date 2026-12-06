@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-vpn
+  namespace: @@APP_NAMESPACE@@
+spec:
+  type: ClusterIP
+  externalIPs:
+    - @@VPN_CLOUD_IP@@
+  selector:
+    app: kafka
+  ports:
+    - name: kafka-vpn
+      port: @@KAFKA_VPN_PORT@@
+      targetPort: @@KAFKA_VPN_PORT@@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: processor-vpn
+  namespace: @@APP_NAMESPACE@@
+spec:
+  type: ClusterIP
+  externalIPs:
+    - @@VPN_CLOUD_IP@@
+  selector:
+    app: processor
+  ports:
+    - name: http
+      port: @@REST_API_PORT@@
+      targetPort: @@REST_API_PORT@@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: @@APP_NAMESPACE@@
+spec:
+  clusterIP: None
+  selector:
+    app: mongodb
+  ports:
+    - name: mongodb
+      port: @@MONGODB_PORT@@
+      targetPort: @@MONGODB_PORT@@

@@ -1,0 +1,10 @@
+===== MONGODB TLS AND AUTHENTICATION ENFORCEMENT =====
+===== TRUSTED TLS AND AUTHENTICATION =====
+Trusted TLS and authorized database access: PASS
+===== UNTRUSTED CERTIFICATE TEST =====
+Untrusted MongoDB certificate rejected: PASS
+===== PLAINTEXT CONNECTION TEST =====
+Plaintext connection unsuccessful: ServerSelectionTimeoutError
+===== INVALID AUTHENTICATION TEST =====
+Invalid database credentials rejected: PASS
+===== MONGODB TLS AND AUTHENTICATION: PASS =====

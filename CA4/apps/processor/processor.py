@@ -24,9 +24,6 @@ from prometheus_client import (
 
 KAFKA_BROKER = os.getenv("KAFKA_BROKER", "localhost:9092")
 KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "auth-events")
-KAFKA_CONSUMER_GROUP = os.getenv(
-    "KAFKA_CONSUMER_GROUP", "ca4-threat-processor"
-)
 
 MONGODB_URI = os.getenv("MONGODB_URI")
 MONGODB_DATABASE = os.getenv(
@@ -167,7 +164,7 @@ def process_events():
         ),
         "auto_offset_reset": "earliest",
         "enable_auto_commit": False,
-        "group_id": KAFKA_CONSUMER_GROUP,
+        "group_id": "ca0-threat-processor",
     }
 
     if security_protocol == "SSL":
@@ -182,7 +179,7 @@ def process_events():
         "INFO",
         "Kafka consumer started",
         broker=KAFKA_BROKER,
-        consumer_group=KAFKA_CONSUMER_GROUP,
+        consumer_group="ca0-threat-processor",
     )
 
     for message in consumer:

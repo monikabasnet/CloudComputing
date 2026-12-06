@@ -1,0 +1,8 @@
+===== EDGE PRODUCER METRICS =====
+events_produced_total{topic="auth-events"} 292.0
+===== CLOUD PROCESSOR METRICS OVER VPN =====
+events_processed_total{topic="auth-events"} 292.0
+mongodb_inserts_total{collection="security_events"} 292.0
+http_requests_total{endpoint="/health",method="GET",status="200"} 45.0
+http_requests_total{endpoint="/events",method="GET",status="200"} 2.0
+===== CROSS-SITE METRICS ACCESS: PASS =====

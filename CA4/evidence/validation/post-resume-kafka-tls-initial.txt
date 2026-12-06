@@ -1,0 +1,2 @@
+===== KAFKA TLS SECURITY ENFORCEMENT =====
+command terminated with exit code 137

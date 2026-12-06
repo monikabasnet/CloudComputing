@@ -1,0 +1,65 @@
+===== PRE-PAUSE BASELINE =====
+Sun Dec  6 22:02:04 UTC 2026
+===== CLOUD HOST IDENTITY VERIFICATION =====
+Cloud host public key: MATCH
+Existing host registration preserved
+Strict SSH verification: PASS
+===== CLOUD HOST IDENTITY VERIFICATION: PASS =====
+===== CA4 END-TO-END PIPELINE VALIDATION =====
+===== EDGE PRODUCER =====
+{
+  "timestamp": "2026-12-06T22:02:09.098553+00:00",
+  "service": "producer",
+  "level": "INFO",
+  "message": "Event published successfully",
+  "topic": "auth-events",
+  "event_id": "5ad291ec-3608-43db-918e-0fc5efb72c29",
+  "partition": 0,
+  "offset": 3177
+}
+===== CLOUD PROCESSOR =====
+{
+  "timestamp": "2026-12-06T22:02:09.143270+00:00",
+  "service": "processor",
+  "level": "INFO",
+  "message": "Event processed and stored",
+  "topic": "auth-events",
+  "event_id": "5ad291ec-3608-43db-918e-0fc5efb72c29",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "failed_attempts": 3914,
+  "mongodb_id": "6b15db61015bd72deafa60ab",
+  "partition": 0,
+  "offset": 3177
+}
+===== REST RESPONSE OVER VPN =====
+{
+  "event_id": "5ad291ec-3608-43db-918e-0fc5efb72c29",
+  "failed_attempts": 3914,
+  "source_ip": "192.0.2.15",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "success": false,
+  "timestamp": "2026-12-06T22:02:09.058426+00:00",
+  "username": "alice"
+}
+===== EVENT CORRELATION =====
+Event ID: 5ad291ec-3608-43db-918e-0fc5efb72c29
+Matching events: 30
+Kafka partition: 0
+Kafka offset: 3177
+MongoDB document: 6b15db61015bd72deafa60ab
+Event ID correlation: PASS
+Partition and offset correlation: PASS
+Threat classification correlation: PASS
+===== END-TO-END PIPELINE: PASS =====
+===== CENTRALIZED LOG CORRELATION =====
+Edge producer events found: 500
+Cloud processor events found: 345
+Matching event IDs: 344
+Selected event ID: def4b9b9-f113-4761-89ad-6ef16eb79df2
+Edge publication timestamp: 2026-12-06T22:02:13.236636+00:00
+Cloud processing timestamp: 2026-12-06T22:02:13.284889+00:00
+Event ID correlation: PASS
+Kafka partition correlation: PASS
+Kafka offset correlation: PASS
+===== CROSS-SITE LOG CORRELATION: PASS =====
+===== PRE-PAUSE BASELINE: PASS =====

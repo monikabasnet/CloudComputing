@@ -1,0 +1,87 @@
+===== AUTOMATED SUBNET RECOVERY =====
+===== CROSS-SITE POD NETWORK =====
+Edge pod: 10.42.0.5
+Cloud pod: 10.52.0.5
+===== EDGE POD TO CLOUD POD =====
+PING 10.52.0.5 (10.52.0.5): 56 data bytes
+64 bytes from 10.52.0.5: seq=0 ttl=62 time=38.600 ms
+64 bytes from 10.52.0.5: seq=1 ttl=62 time=24.922 ms
+64 bytes from 10.52.0.5: seq=2 ttl=62 time=29.186 ms
+
+--- 10.52.0.5 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 24.922/30.902/38.600 ms
+===== EDGE TO CLOUD HTTP =====
+CA4 VPN connectivity successful
+===== CLOUD POD TO EDGE POD =====
+PING 10.42.0.5 (10.42.0.5): 56 data bytes
+64 bytes from 10.42.0.5: seq=0 ttl=62 time=22.716 ms
+64 bytes from 10.42.0.5: seq=1 ttl=62 time=38.274 ms
+64 bytes from 10.42.0.5: seq=2 ttl=62 time=61.293 ms
+
+--- 10.42.0.5 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 22.716/40.761/61.293 ms
+===== CLOUD TO EDGE HTTP =====
+CA4 VPN connectivity successful
+===== BIDIRECTIONAL POD CONNECTIVITY: PASS =====
+===== AUTOMATED PIPELINE RECOVERY =====
+===== CA4 END-TO-END PIPELINE VALIDATION =====
+===== EDGE PRODUCER =====
+{
+  "timestamp": "2026-12-06T09:41:43.224350+00:00",
+  "service": "producer",
+  "level": "INFO",
+  "message": "Event published successfully",
+  "topic": "auth-events",
+  "event_id": "d3f2ac9e-1a02-4346-885a-db581abeed0e",
+  "partition": 0,
+  "offset": 1589
+}
+===== CLOUD PROCESSOR =====
+{
+  "timestamp": "2026-12-06T09:41:43.243215+00:00",
+  "service": "processor",
+  "level": "INFO",
+  "message": "Event processed and stored",
+  "topic": "auth-events",
+  "event_id": "d3f2ac9e-1a02-4346-885a-db581abeed0e",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "failed_attempts": 4813,
+  "mongodb_id": "6b152dd7b58d567fdc53216e",
+  "partition": 0,
+  "offset": 1589
+}
+===== REST RESPONSE OVER VPN =====
+{
+  "event_id": "d3f2ac9e-1a02-4346-885a-db581abeed0e",
+  "failed_attempts": 4813,
+  "source_ip": "192.0.2.15",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "success": false,
+  "timestamp": "2026-12-06T09:41:43.178401+00:00",
+  "username": "alice"
+}
+===== EVENT CORRELATION =====
+Event ID: d3f2ac9e-1a02-4346-885a-db581abeed0e
+Matching events: 30
+Kafka partition: 0
+Kafka offset: 1589
+MongoDB document: 6b152dd7b58d567fdc53216e
+Event ID correlation: PASS
+Partition and offset correlation: PASS
+Threat classification correlation: PASS
+===== END-TO-END PIPELINE: PASS =====
+===== AUTOMATED LOGGING RECOVERY =====
+===== CENTRALIZED LOG CORRELATION =====
+Edge producer events found: 478
+Cloud processor events found: 342
+Matching event IDs: 335
+Selected event ID: 08a66978-8044-4a9b-aa8e-bc734567ea28
+Edge publication timestamp: 2026-12-06T09:41:46.366623+00:00
+Cloud processing timestamp: 2026-12-06T09:41:46.387058+00:00
+Event ID correlation: PASS
+Kafka partition correlation: PASS
+Kafka offset correlation: PASS
+===== CROSS-SITE LOG CORRELATION: PASS =====
+===== COMPLETE POST-FAILURE VALIDATION: PASS =====

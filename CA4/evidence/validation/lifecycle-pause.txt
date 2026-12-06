@@ -1,0 +1,4 @@
+===== CA4 CLOUD PAUSE =====
+Current cloud state: running
+Cloud instance: STOPPED
+===== CA4 CLOUD PAUSE: PASS =====

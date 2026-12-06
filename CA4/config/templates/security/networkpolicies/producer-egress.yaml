@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: producer-restricted-egress
+  namespace: @@APP_NAMESPACE@@
+spec:
+  podSelector:
+    matchLabels:
+      app: producer
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: @@VPN_CLOUD_IP@@/32
+      ports:
+        - protocol: TCP
+          port: @@KAFKA_VPN_PORT@@
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

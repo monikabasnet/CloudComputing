@@ -1,0 +1,37 @@
+===== CA4 SAFE TEARDOWN PREVIEW =====
+===== CA4 CLOUD RESOURCE INVENTORY =====
+data.aws_ssm_parameter.ubuntu_ami
+aws_instance.cloud
+aws_internet_gateway.ca4
+aws_key_pair.ca4
+aws_route_table.public
+aws_route_table_association.public
+aws_security_group.cloud
+aws_subnet.public
+aws_vpc.ca4
+aws_vpc_security_group_egress_rule.outbound
+aws_vpc_security_group_ingress_rule.ssh
+aws_vpc_security_group_ingress_rule.wireguard
+===== EDGE CLUSTER INVENTORY =====
+NAME       SERVERS   AGENTS   LOADBALANCER
+ca4-edge   1/1       0/0      true
+===== CA4 VPN GATEWAY =====
+NAMES                  STATUS
+ca4-edge-vpn-gateway   Up 15 hours
+===== INFRASTRUCTURE DESTRUCTION PROTECTION =====
+EC2 lifecycle destruction protection: ENABLED
+===== PROPOSED CLEANUP SCOPE =====
+01. Preserve submission evidence and source code
+02. Back up required persistent application data
+03. Remove CA4 VPN gateway
+04. Remove CA4 edge Kubernetes cluster
+05. Review CA4 Terraform-managed resources
+06. Require separate approval for permanent destruction
+===== SAFETY GUARANTEES =====
+EC2 termination: NOT EXECUTED
+Terraform destroy: NOT EXECUTED
+Edge cluster deletion: NOT EXECUTED
+Persistent data deletion: NOT EXECUTED
+Local credentials: PRESERVED
+Submission evidence: PRESERVED
+===== CA4 SAFE TEARDOWN PREVIEW: PASS =====

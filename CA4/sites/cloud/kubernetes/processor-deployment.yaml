@@ -43,7 +43,7 @@ spec:
             type: RuntimeDefault
       containers:
       - name: processor
-        image: ca4-processor:ca3-extension-v1
+        image: ca4-processor:v2
         imagePullPolicy: IfNotPresent
         envFrom:
         - configMapRef:
@@ -84,8 +84,6 @@ spec:
           seccompProfile:
             type: RuntimeDefault
         env:
-        - name: KAFKA_BROKER
-          value: kafka-0.kafka.ca4.svc.cluster.local:9094
         - name: KAFKA_SECURITY_PROTOCOL
           value: SSL
         - name: KAFKA_SSL_CA_FILE

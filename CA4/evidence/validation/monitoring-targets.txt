@@ -1,0 +1,6 @@
+===== CA4 MONITORING TARGET VALIDATION =====
+cloud-kafka: UP
+cloud-processor: UP
+edge-producer: UP
+prometheus: UP
+===== ALL MONITORING TARGETS: PASS =====

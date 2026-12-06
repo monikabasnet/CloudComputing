@@ -1,0 +1,79 @@
+===== CA4 LIFECYCLE RECOVERY EXPERIMENT =====
+Resume started:
+Sun Dec  6 22:05:58 UTC 2026
+===== CA4 CLOUD RESUME =====
+Cloud instance: RUNNING
+===== SSH IDENTITY CHECK =====
+===== CLOUD HOST IDENTITY VERIFICATION =====
+Cloud host public key: MATCH
+Verified cloud address registered
+Strict SSH verification: PASS
+===== CLOUD HOST IDENTITY VERIFICATION: PASS =====
+===== EDGE KUBERNETES INITIALIZATION =====
+Existing edge cluster found
+Preserving existing cluster
+[36mINFO[0m[0000] Using the k3d-tools node to gather environment information
+[36mINFO[0m[0000] Starting new tools node...
+[36mINFO[0m[0000] Starting node 'k3d-ca4-edge-tools'
+[36mINFO[0m[0000] Starting new tools node...
+[36mINFO[0m[0000] Starting node 'k3d-ca4-edge-tools'
+[36mINFO[0m[0002] Starting cluster 'ca4-edge'
+[36mINFO[0m[0002] All servers already running.
+[36mINFO[0m[0002] All agents already running.
+[36mINFO[0m[0002] All helpers already running.
+[36mINFO[0m[0002] Started cluster 'ca4-edge'
+node/k3d-ca4-edge-server-0 condition met
+NAME                    STATUS   ROLES           AGE   VERSION
+k3d-ca4-edge-server-0   Ready    control-plane   15h   v1.36.4+k3s1
+===== EDGE CLUSTER INITIALIZATION: PASS =====
+===== CLOUD KUBERNETES INITIALIZATION =====
+Existing K3s installation preserved
+active
+node/ip-10-40-1-104 condition met
+NAME             STATUS   ROLES           AGE   VERSION
+ip-10-40-1-104   Ready    control-plane   14h   v1.36.4+k3s1
+Encryption Status: Enabled
+Current Rotation Stage: start
+Server Encryption Hashes: All hashes match
+
+Active  Key Type  Name
+------  --------  ----
+ *      AES-CBC   aescbckey
+
+===== CLOUD CLUSTER INITIALIZATION: PASS =====
+Existing VPN gateway preserved
+===== EDGE VPN GATEWAY VALIDATION =====
+wireguard-tools v1.0.20250521 - https://git.zx2c4.com/wireguard-tools/
+default via 172.19.0.1 dev eth0
+10.42.0.0/24 dev cni0 proto kernel scope link src 10.42.0.1
+10.52.0.0/24 dev wg-ca4 scope link
+10.200.0.0/24 dev wg-ca4 proto kernel scope link src 10.200.0.2
+172.19.0.0/16 dev eth0 proto kernel scope link src 172.19.0.3
+WireGuard interface support: PASS
+===== EDGE VPN GATEWAY READY =====
+===== CONFIGURING CLOUD VPN =====
+net.ipv4.ip_forward = 1
+===== CONFIGURING EDGE VPN =====
+net.ipv4.ip_forward = 1
+===== VPN CONNECTIVITY TEST =====
+PING 10.200.0.1 (10.200.0.1) 56(84) bytes of data.
+64 bytes from 10.200.0.1: icmp_seq=1 ttl=64 time=21.1 ms
+64 bytes from 10.200.0.1: icmp_seq=2 ttl=64 time=24.7 ms
+64 bytes from 10.200.0.1: icmp_seq=3 ttl=64 time=24.7 ms
+
+--- 10.200.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 21.095/23.497/24.711/1.698 ms
+===== VPN GATEWAY CONNECTIVITY: PASS =====
+===== POST-RESUME WORKLOAD READINESS =====
+partitioned roll out complete: 1 new pods have been updated...
+partitioned roll out complete: 1 new pods have been updated...
+deployment "processor" successfully rolled out
+deployment "alloy" successfully rolled out
+deployment "kafka-exporter" successfully rolled out
+deployment "producer" successfully rolled out
+===== POST-RESUME APPLICATION CHECK =====
+===== CA4 END-TO-END PIPELINE VALIDATION =====
+Traceback (most recent call last):
+  File "<stdin>", line 40, in <module>
+AssertionError: FAIL: No matching event IDs found

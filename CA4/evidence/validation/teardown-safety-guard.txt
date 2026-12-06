@@ -1,0 +1,5 @@
+===== TEARDOWN SAFETY GUARD TEST =====
+STOP: Destructive teardown is disabled.
+Usage: CA4/scripts/teardown.sh --plan
+Destructive execution rejected: PASS
+===== TEARDOWN SAFETY GUARD: PASS =====

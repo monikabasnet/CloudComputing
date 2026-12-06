@@ -1,151 +1,188 @@
-# CA4 Architecture Diagrams
+# CA4 — Hybrid Edge–Cloud Threat Monitoring
 
-## System Architecture
+## 1. Architecture Overview
+
+CA4 migrates the existing threat monitoring application to two
+independent Kubernetes environments connected through an encrypted
+WireGuard VPN.
+
+The edge environment runs locally using Docker and k3d, while the
+cloud environment runs K3s on an AWS EC2 instance.
+
+The architecture separates event generation from cloud-based event
+processing and persistent storage, while providing centralized
+monitoring, logging and operational alerting.
+
+## 2. System Architecture Diagram
 
 ```mermaid
-flowchart LR
+flowchart TB
 
-    subgraph EDGE["Site 1 - Local macOS Edge"]
-        P["Python Producer - Docker Desktop"]
-        M["Metrics - localhost:8000"]
-        U["Local REST Client"]
-        T["SSH Client - Loopback Forwarding"]
+    subgraph AUTOMATION["Infrastructure and Deployment Automation"]
+        TF["Terraform Infrastructure"]
+        CONFIG["Central Configuration"]
+        SCRIPTS["Bash Deployment and Lifecycle Scripts"]
+        TEMPLATES["22 Parameterized Manifest Templates"]
 
-        P --> M
-        P -->|"Kafka TLS - 19094"| T
-        U -->|"HTTP - 18080"| T
+        CONFIG --> TEMPLATES
+        CONFIG --> SCRIPTS
+        TEMPLATES --> SCRIPTS
     end
 
-    subgraph AWS["Site 2 - AWS VPC 10.40.0.0/16"]
+    subgraph EDGE["EDGE SITE — Local Mac / Docker / k3d"]
+        direction TB
 
-        IGW["Internet Gateway"]
-        RT["Public Route Table - 0.0.0.0/0 via IGW"]
-
-        subgraph SUBNET["Public Subnet 10.40.1.0/24"]
-
-            SG["Security Group - TCP 22 from authorized /32"]
-
-            subgraph EC2["AWS EC2 Instance"]
-
-                SSH["SSH Server - TCP 22"]
-                KF["Loopback Kafka - 127.0.0.1:9095"]
-                RF["Loopback REST - 127.0.0.1:8080"]
-
-                subgraph DOCKER["Cloud Docker Compose Network"]
-
-                    K["Kafka 4.3.1 - TLS 9094 - 3 partitions"]
-                    C["Python Threat Processor"]
-                    R["Flask REST API"]
-                    D["MongoDB 7.0.48 - TLS 27017"]
-                    KV[("Kafka Named Volume")]
-                    MV[("MongoDB Named Volume")]
-
-                    K -->|"TLS consumption"| C
-                    C -->|"Authenticated TLS"| D
-                    C --- R
-                    R --> D
-                    K --- KV
-                    D --- MV
-                end
-
-                SSH --> KF
-                SSH --> RF
-                KF --> K
-                RF --> R
-            end
-
-            SG --> SSH
+        subgraph EDGE_APP["Application Namespace: ca4"]
+            PRODUCER["Python Event Producer"]
+            EDGE_PROBE["VPN Connectivity Probe"]
         end
 
-        IGW --- RT
-        IGW --> SG
+        subgraph EDGE_MON["Monitoring Namespace"]
+            PROM["Prometheus"]
+            GRAFANA["Grafana"]
+            ALERT["Alertmanager"]
+            EDGE_ALLOY["Edge Alloy"]
+            LOKI["Loki"]
+
+            GRAFANA -->|"PromQL queries"| PROM
+            GRAFANA -->|"LogQL queries"| LOKI
+            PROM -->|"Operational alerts"| ALERT
+            EDGE_ALLOY -->|"Loki HTTP TCP 3100"| LOKI
+        end
+
+        PROM -->|"Metrics TCP 8000"| PRODUCER
+        PRODUCER -.->|"Container logs"| EDGE_ALLOY
+
+        EDGE_GW["WireGuard Gateway<br/>10.200.0.2"]
     end
 
-    T <-->|"Encrypted SSH over TCP 22"| IGW
+    VPN["Encrypted WireGuard Tunnel<br/>10.200.0.0/24<br/>UDP 51820"]
 
-    I["Terraform"] -.-> AWS
-    A["Makefile and Bash Automation"] -.-> EDGE
-    A -.-> EC2
+    subgraph AWS["CLOUD SITE — AWS EC2 / K3s"]
+        direction TB
 
-    classDef edge fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef cloud fill:#dcfce7,stroke:#15803d,color:#14532d
-    classDef storage fill:#fef3c7,stroke:#d97706,color:#78350f
-    classDef security fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+        FIREWALL["AWS Security Group<br/>Restricted SSH and WireGuard"]
 
-    class P,M,U edge
-    class K,C,R,D cloud
-    class KV,MV storage
-    class T,SSH,SG,KF,RF security
+        CLOUD_GW["WireGuard Endpoint<br/>10.200.0.1"]
+
+        subgraph CLOUD_APP["Application Namespace: ca4"]
+            KAFKA["Kafka Broker<br/>3 partitions / RF 1<br/>TLS application listeners"]
+            PROCESSOR["Python Threat Processor"]
+            MONGO["MongoDB<br/>Persistent Storage"]
+            REST["REST API<br/>TCP 8080"]
+            CLOUD_PROBE["VPN Connectivity Probe"]
+
+            KAFKA -->|"TLS TCP 9094"| PROCESSOR
+            PROCESSOR -->|"Authenticated TLS TCP 27017"| MONGO
+            PROCESSOR --- REST
+        end
+
+        subgraph CLOUD_MON["Monitoring Namespace"]
+            EXPORTER["Kafka Exporter"]
+            CLOUD_ALLOY["Cloud Alloy"]
+        end
+
+        EXPORTER -->|"Kafka TLS"| KAFKA
+        PROCESSOR -.->|"Container logs"| CLOUD_ALLOY
+        FIREWALL --- CLOUD_GW
+    end
+
+    EDGE_GW <-->|"Encrypted transport"| VPN
+    VPN <-->|"Encrypted transport"| CLOUD_GW
+
+    PRODUCER -->|"Kafka TLS TCP 9095 via VPN"| KAFKA
+
+    PROM -->|"HTTP /metrics TCP 8080 via VPN"| REST
+    PROM -->|"HTTP metrics TCP 9308 via VPN"| EXPORTER
+
+    CLOUD_ALLOY -->|"Loki HTTP TCP 3100 via VPN"| LOKI
+
+    EDGE_PROBE <-->|"Bidirectional pod routing"| CLOUD_PROBE
+
+    CLIENT["Authorized REST Client"]
+    CLIENT -->|"HTTP TCP 8080 via VPN"| REST
+
+    TF -.->|"Provision AWS resources"| AWS
+    SCRIPTS -.->|"Deploy and verify"| EDGE
+    SCRIPTS -.->|"Deploy and verify"| AWS
+
+    classDef edge fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    classDef cloud fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+    classDef vpn fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef automation fill:#f1f5f9,stroke:#64748b,color:#334155
+
+    class PRODUCER,EDGE_PROBE,PROM,GRAFANA,ALERT,EDGE_ALLOY,LOKI edge
+    class KAFKA,PROCESSOR,MONGO,REST,CLOUD_PROBE,EXPORTER,CLOUD_ALLOY,FIREWALL cloud
+    class EDGE_GW,CLOUD_GW,VPN vpn
+    class TF,CONFIG,SCRIPTS,TEMPLATES automation
 ```
 
-## Event Processing Flow
+## 3. Network Architecture
 
-```mermaid
-flowchart TD
-
-    A["Generate synthetic authentication event"]
-    B["Assign unique event ID"]
-    C["Publish event through secure Kafka connection"]
-    D{"Acknowledgment received?"}
-    E["Increment successful publication counter"]
-    F["Log timeout or publishing error with event ID"]
-    G["Kafka topic: auth-events"]
-    H["Cloud processor consumes event"]
-    I["Evaluate authentication activity"]
-    J["Assign threat classification"]
-    K["Persist event in MongoDB"]
-    L["Expose processed records through REST API"]
-    M["Correlate event ID across pipeline"]
-    N["Direct MongoDB reconciliation"]
-
-    A --> B --> C
-    C --> D
-    D -->|"Yes"| E
-    D -->|"Error or timeout"| F
-    C -->|"Broker accepts event"| G
-    G --> H --> I --> J --> K --> L --> M
-    F -.->|"Delivery outcome uncertain"| N
-    K -.-> N
-
-    classDef normal fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef success fill:#dcfce7,stroke:#15803d,color:#14532d
-    classDef warning fill:#fef3c7,stroke:#d97706,color:#78350f
-
-    class A,B,C,G,H,I,J normal
-    class E,K,L,M success
-    class D,F,N warning
-```
-
-## Network and Security Boundaries
-
-| Component | Configuration |
+| Network | CIDR |
 |---|---|
-| AWS VPC | 10.40.0.0/16 |
-| AWS public subnet | 10.40.1.0/24 |
-| Internet gateway | Terraform-managed |
-| Default route | 0.0.0.0/0 via Internet Gateway |
-| SSH ingress | TCP 22 from authorized IPv4 /32 |
-| Security group egress | All IPv4 traffic |
-| Kafka controller | 9093 |
-| Kafka internal TLS | 9094 |
-| Cloud Kafka forwarding | 127.0.0.1:9095 |
-| Edge Kafka forwarding | 127.0.0.1:19094 |
-| MongoDB internal port | 27017 |
-| Cloud REST forwarding | 127.0.0.1:8080 |
-| Edge REST forwarding | 127.0.0.1:18080 |
-| Producer metrics | 8000 |
+| Edge Kubernetes cluster | 10.42.0.0/16 |
+| Edge node pod subnet | 10.42.0.0/24 |
+| Edge service network | 10.43.0.0/16 |
+| Cloud Kubernetes cluster | 10.52.0.0/16 |
+| Cloud node pod subnet | 10.52.0.0/24 |
+| Cloud service network | 10.53.0.0/16 |
+| WireGuard VPN | 10.200.0.0/24 |
 
-The edge network uses the existing local internet gateway.
-Its LAN CIDR is not a fixed deployment parameter.
+## 4. Application Data Flow
 
-The deployment uses application-level SSH forwarding,
-not routed site-to-site VPN connectivity.
+1. The edge producer generates simulated authentication events.
+2. Events are published to cloud Kafka using TLS over WireGuard.
+3. The cloud processor consumes and classifies authentication events.
+4. Processed events are stored in MongoDB using authenticated TLS.
+5. The REST API provides access to processed threat events over VPN.
+6. Event IDs, Kafka partitions and offsets support end-to-end
+   correlation.
 
-The cloud EC2 instance acts as the SSH forwarding endpoint.
-A separate bastion instance is not deployed.
+## 5. Observability Architecture
 
-Kafka traffic is protected by TLS and SSH across sites.
-REST traffic is HTTP carried inside the encrypted SSH tunnel.
-MongoDB uses authenticated TLS within the cloud deployment.
+Prometheus runs at the edge and collects metrics from the local
+producer, cloud processor and cloud Kafka Exporter.
 
-The authorized administrator address is intentionally omitted.
+Grafana provides centralized visualization of application metrics,
+Kafka consumer lag and operational logs.
+
+Alloy collects container logs at both sites and forwards them to
+the edge Loki instance. Cloud log ingestion traverses WireGuard.
+
+Alertmanager receives operational alerts from Prometheus.
+
+## 6. Security Architecture
+
+- Restricted AWS security group ingress.
+- Encrypted WireGuard cross-site transport.
+- TLS-protected Kafka application listeners.
+- Authenticated TLS connections to MongoDB.
+- Kubernetes NetworkPolicies.
+- Kubernetes role-based access control.
+- Cloud Kubernetes Secrets encryption at rest.
+- Strict SSH host identity verification.
+- Encrypted EC2 root storage.
+- Git-excluded generated credentials and Terraform state.
+
+## 7. Infrastructure and Automation
+
+Terraform defines the AWS infrastructure.
+
+Central configuration and 22 parameterized manifest templates
+support repeatable configuration generation.
+
+Bash scripts provide deployment orchestration, verification,
+failure testing, lifecycle recovery and safe teardown previews.
+
+## 8. Architecture Limitations
+
+- Both Kubernetes clusters use a single-node architecture.
+- Kafka uses three partitions and a replication factor of one.
+- Cloud availability depends on one EC2 instance.
+- The Kafka controller listener uses internal plaintext transport.
+- REST and cross-site observability traffic use HTTP protected
+  by WireGuard rather than independently verified HTTPS.
+- Existing-system recovery has been demonstrated.
+- Fresh deployment from scratch has not been tested.
+- Permanent infrastructure destruction has not been tested.

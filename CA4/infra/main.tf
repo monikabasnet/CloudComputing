@@ -22,9 +22,6 @@ provider "aws" {
   }
 }
 
-data "aws_ssm_parameter" "ubuntu_ami" {
-  name = "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
-}
 
 resource "aws_vpc" "ca4" {
   cidr_block           = var.vpc_cidr
@@ -91,6 +88,16 @@ resource "aws_vpc_security_group_ingress_rule" "ssh" {
   ip_protocol       = "tcp"
 }
 
+
+resource "aws_vpc_security_group_ingress_rule" "wireguard" {
+  security_group_id = aws_security_group.cloud.id
+  description       = "WireGuard from authorized edge IPv4"
+  cidr_ipv4         = var.admin_cidr
+  from_port         = var.vpn_port
+  to_port           = var.vpn_port
+  ip_protocol       = "udp"
+}
+
 resource "aws_vpc_security_group_egress_rule" "outbound" {
   security_group_id = aws_security_group.cloud.id
   description       = "Outbound access for updates and image pulls"
@@ -104,7 +111,12 @@ resource "aws_key_pair" "ca4" {
 }
 
 resource "aws_instance" "cloud" {
-  ami                         = data.aws_ssm_parameter.ubuntu_ami.value
+
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  ami                         = var.ami_id
   instance_type               = var.instance_type
   subnet_id                   = aws_subnet.public.id
   associate_public_ip_address = true

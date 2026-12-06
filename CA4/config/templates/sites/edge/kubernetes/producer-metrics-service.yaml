@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: producer-metrics
+  namespace: @@APP_NAMESPACE@@
+  labels:
+    app: producer
+    monitoring: ca3
+spec:
+  type: ClusterIP
+  selector:
+    app: producer
+  ports:
+    - name: metrics
+      port: @@PRODUCER_METRICS_PORT@@
+      targetPort: metrics
+      protocol: TCP

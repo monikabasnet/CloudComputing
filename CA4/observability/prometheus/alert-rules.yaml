@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ca4-alert-rules
+  namespace: monitoring
+data:
+  alerts.yml: |
+    groups:
+      - name: ca4-resilience
+        interval: 15s
+        rules:
+          - alert: CloudProcessorUnreachable
+            expr: up{job="cloud-processor"} == 0
+            for: 15s
+            labels:
+              severity: critical
+              site: cloud
+            annotations:
+              summary: "Cloud processor is unreachable"
+              description: "Check VPN and cloud processor availability."
+
+          - alert: CloudKafkaExporterUnreachable
+            expr: up{job="cloud-kafka"} == 0
+            for: 15s
+            labels:
+              severity: critical
+              site: cloud
+            annotations:
+              summary: "Cloud Kafka monitoring unavailable"
+
+          - alert: EdgeProducerUnreachable
+            expr: up{job="edge-producer"} == 0
+            for: 15s
+            labels:
+              severity: critical
+              site: edge
+            annotations:
+              summary: "Edge producer is unavailable"
+
+          - alert: KafkaConsumerLagHigh
+            expr: sum(kafka_consumergroup_lag{topic="auth-events"}) > 30
+            for: 30s
+            labels:
+              severity: warning
+            annotations:
+              summary: "Kafka consumer backlog exceeds 30 events"
+
+          - alert: ProducerPublishingErrors
+            expr: sum(increase(producer_errors_total[1m])) > 0
+            labels:
+              severity: warning
+            annotations:
+              summary: "Producer publishing errors detected"

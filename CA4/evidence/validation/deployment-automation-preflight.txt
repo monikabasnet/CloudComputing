@@ -1,0 +1,84 @@
+===== CA4 DEPLOYMENT AUTOMATION PREFLIGHT =====
+===== CA4 CENTRAL CONFIGURATION VALIDATION =====
+Kubernetes network overlap: NONE
+VPN subnet overlap: NONE
+VPN endpoint addressing: PASS
+===== CLUSTER-WIDE NETWORK VALIDATION =====
+Edge node subnet membership: PASS
+Cloud node subnet membership: PASS
+Cluster-wide network overlap: NONE
+===== CLUSTER-WIDE NETWORK VALIDATION: PASS =====
+Configured outage: 75 seconds
+Baseline probes: 5
+Post-recovery probes: 5
+Recovery timeout: 180 seconds
+===== BASH SYNTAX VALIDATION =====
+All Bash scripts: PASS
+===== CENTRAL CONFIGURATION VALIDATION: PASS =====
+===== AUTOMATION SCRIPT INVENTORY =====
+Validated Bash scripts: 40
+===== EXISTING VPN PROBE VALIDATION =====
+===== EDGE VPN PROBE =====
+Existing edge probe preserved
+===== CLOUD VPN PROBE =====
+Existing cloud probe preserved
+pod/vpn-probe condition met
+pod/vpn-probe condition met
+===== CROSS-SITE VPN PROBE DEPLOYMENT: PASS =====
+===== EXISTING VPN VALIDATION =====
+===== EDGE VPN ROUTING =====
+10.52.0.0/24 scope link
+10.200.0.0/24 proto kernel scope link src 10.200.0.2
+===== CLOUD VPN ROUTING =====
+10.42.0.0/24 scope link
+10.200.0.0/24 proto kernel scope link src 10.200.0.1
+===== EDGE TO CLOUD CONNECTIVITY =====
+PING 10.200.0.1 (10.200.0.1) 56(84) bytes of data.
+64 bytes from 10.200.0.1: icmp_seq=1 ttl=64 time=21.0 ms
+64 bytes from 10.200.0.1: icmp_seq=2 ttl=64 time=33.2 ms
+64 bytes from 10.200.0.1: icmp_seq=3 ttl=64 time=31.4 ms
+
+--- 10.200.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2006ms
+rtt min/avg/max/mdev = 20.981/28.532/33.170/5.385 ms
+===== CLOUD TO EDGE CONNECTIVITY =====
+PING 10.200.0.2 (10.200.0.2) 56(84) bytes of data.
+64 bytes from 10.200.0.2: icmp_seq=1 ttl=64 time=19.8 ms
+64 bytes from 10.200.0.2: icmp_seq=2 ttl=64 time=28.2 ms
+64 bytes from 10.200.0.2: icmp_seq=3 ttl=64 time=52.5 ms
+
+--- 10.200.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 19.758/33.464/52.462/13.865 ms
+===== WIREGUARD HANDSHAKE VALIDATION =====
+Edge handshake: PASS
+Cloud handshake: PASS
+===== VPN GATEWAY VERIFICATION: PASS =====
+===== CROSS-SITE POD ROUTING =====
+===== CROSS-SITE POD NETWORK =====
+Edge pod: 10.42.0.5
+Cloud pod: 10.52.0.21
+===== EDGE POD TO CLOUD POD =====
+PING 10.52.0.21 (10.52.0.21): 56 data bytes
+64 bytes from 10.52.0.21: seq=0 ttl=62 time=26.086 ms
+64 bytes from 10.52.0.21: seq=1 ttl=62 time=24.746 ms
+64 bytes from 10.52.0.21: seq=2 ttl=62 time=40.459 ms
+
+--- 10.52.0.21 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 24.746/30.430/40.459 ms
+===== EDGE TO CLOUD HTTP =====
+CA4 VPN connectivity successful
+===== CLOUD POD TO EDGE POD =====
+PING 10.42.0.5 (10.42.0.5): 56 data bytes
+64 bytes from 10.42.0.5: seq=0 ttl=62 time=22.431 ms
+64 bytes from 10.42.0.5: seq=1 ttl=62 time=24.889 ms
+64 bytes from 10.42.0.5: seq=2 ttl=62 time=23.661 ms
+
+--- 10.42.0.5 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 22.431/23.660/24.889 ms
+===== CLOUD TO EDGE HTTP =====
+CA4 VPN connectivity successful
+===== BIDIRECTIONAL POD CONNECTIVITY: PASS =====
+===== CA4 DEPLOYMENT AUTOMATION PREFLIGHT: PASS =====

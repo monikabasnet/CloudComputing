@@ -1,0 +1,46 @@
+===== CA4 END-TO-END PIPELINE VALIDATION =====
+===== EDGE PRODUCER =====
+{
+  "timestamp": "2026-12-06T08:17:11.620377+00:00",
+  "service": "producer",
+  "level": "INFO",
+  "message": "Event published successfully",
+  "topic": "auth-events",
+  "event_id": "99e7f198-e9da-4ac9-90d0-316cee08ea6d",
+  "partition": 1,
+  "offset": 56
+}
+===== CLOUD PROCESSOR =====
+{
+  "timestamp": "2026-12-06T08:17:11.617598+00:00",
+  "service": "processor",
+  "level": "INFO",
+  "message": "Event processed and stored",
+  "topic": "auth-events",
+  "event_id": "99e7f198-e9da-4ac9-90d0-316cee08ea6d",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "failed_attempts": 187,
+  "mongodb_id": "6b151a07b58d567fdc530f5c",
+  "partition": 1,
+  "offset": 56
+}
+===== REST RESPONSE OVER VPN =====
+{
+  "event_id": "99e7f198-e9da-4ac9-90d0-316cee08ea6d",
+  "failed_attempts": 187,
+  "source_ip": "192.0.2.15",
+  "status": "POSSIBLE_BRUTE_FORCE",
+  "success": false,
+  "timestamp": "2026-12-06T08:17:11.571884+00:00",
+  "username": "alice"
+}
+===== EVENT CORRELATION =====
+Event ID: 99e7f198-e9da-4ac9-90d0-316cee08ea6d
+Matching events: 30
+Kafka partition: 1
+Kafka offset: 56
+MongoDB document: 6b151a07b58d567fdc530f5c
+Event ID correlation: PASS
+Partition and offset correlation: PASS
+Threat classification correlation: PASS
+===== END-TO-END PIPELINE: PASS =====

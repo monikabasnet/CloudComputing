@@ -2,91 +2,114 @@
 set -euo pipefail
 umask 077
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$ROOT/scripts/load-config.sh"
+source "$(dirname "$0")/common.sh"
 
-TLS_DIR="$ROOT/security/generated"
+OUT="$ROOT/security/generated"
 
-mkdir -p "$TLS_DIR"
-chmod 700 "$TLS_DIR"
-
-if [ -n "$(ls -A "$TLS_DIR")" ]; then
-  echo "ERROR: TLS directory is not empty."
-  echo "Existing certificates will not be overwritten."
-  exit 1
+if [ -e "$OUT" ]; then
+    echo "STOP: Existing TLS material found."
+    exit 1
 fi
 
-cd "$TLS_DIR"
+mkdir -p "$OUT"
 
-echo "===== GENERATING CA4 CERTIFICATE AUTHORITY ====="
+openssl req -x509 -newkey rsa:3072 \
+  -sha256 -days 365 -nodes \
+  -subj "/CN=CA4 Development CA" \
+  -keyout "$OUT/ca.key" \
+  -out "$OUT/ca.crt" \
+  >/dev/null 2>&1
 
-openssl genrsa -out ca.key 3072
+for svc in kafka mongodb; do
 
-openssl req -new -x509 \
-  -key ca.key \
-  -sha256 \
-  -days 365 \
-  -subj "/CN=CA4-Threat-Monitor-CA" \
-  -addext "basicConstraints=critical,CA:TRUE" \
-  -addext "keyUsage=critical,keyCertSign,cRLSign" \
-  -out ca.crt
+    if [ "$svc" = kafka ]; then
+        SAN="DNS:kafka,DNS:kafka-0.kafka.${APP_NAMESPACE}.svc.cluster.local,IP:${VPN_CLOUD_IP}"
+    else
+        SAN="DNS:mongodb,DNS:mongodb.${APP_NAMESPACE}.svc.cluster.local,DNS:mongodb-0.mongodb.${APP_NAMESPACE}.svc.cluster.local,DNS:localhost,IP:127.0.0.1"
+    fi
 
-echo "===== GENERATING KAFKA CERTIFICATE ====="
+    cat > "$OUT/$svc.cnf" <<CONF
+[req]
+distinguished_name = dn
+prompt = no
+[dn]
+CN = $svc
+[v3_req]
+basicConstraints = CA:FALSE
+keyUsage = digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth,clientAuth
+subjectAltName = $SAN
+CONF
 
-openssl genrsa -out kafka.key 2048
+    openssl req -new -newkey rsa:3072 -nodes \
+      -config "$OUT/$svc.cnf" \
+      -keyout "$OUT/$svc.key" \
+      -out "$OUT/$svc.csr" \
+      >/dev/null 2>&1
 
-openssl req -new \
-  -key kafka.key \
-  -subj "/CN=kafka" \
-  -out kafka.csr
+    openssl x509 -req \
+      -in "$OUT/$svc.csr" \
+      -CA "$OUT/ca.crt" \
+      -CAkey "$OUT/ca.key" \
+      -CAcreateserial \
+      -days 365 -sha256 \
+      -extfile "$OUT/$svc.cnf" \
+      -extensions v3_req \
+      -out "$OUT/$svc.crt" \
+      >/dev/null 2>&1
 
-cat > kafka.ext <<EXT
-basicConstraints=critical,CA:FALSE
-keyUsage=critical,digitalSignature,keyEncipherment
-extendedKeyUsage=serverAuth,clientAuth
-subjectAltName=DNS:kafka,DNS:${KAFKA_EDGE_HOST}
-EXT
+    openssl verify \
+      -CAfile "$OUT/ca.crt" \
+      "$OUT/$svc.crt"
+done
 
-openssl x509 -req \
-  -in kafka.csr \
-  -CA ca.crt \
-  -CAkey ca.key \
-  -CAcreateserial \
-  -out kafka.crt \
-  -days 90 \
-  -sha256 \
-  -extfile kafka.ext
+python3 - "$OUT" <<'PY'
+import secrets
+import sys
+from pathlib import Path
 
-echo "===== GENERATING MONGODB CERTIFICATE ====="
+out = Path(sys.argv[1])
 
-openssl genrsa -out mongodb.key 2048
+for name in (
+    "keystore-password.txt",
+    "truststore-password.txt",
+    "mongo-password.txt",
+    "mongo-app-password.txt",
+):
+    (out / name).write_text(secrets.token_urlsafe(32))
+PY
 
-openssl req -new \
-  -key mongodb.key \
-  -subj "/CN=${MONGODB_HOST}" \
-  -out mongodb.csr
+cp "$OUT/keystore-password.txt" \
+   "$OUT/key-password.txt"
 
-cat > mongodb.ext <<EXT
-basicConstraints=critical,CA:FALSE
-keyUsage=critical,digitalSignature,keyEncipherment
-extendedKeyUsage=serverAuth
-subjectAltName=DNS:${MONGODB_HOST}
-EXT
+openssl pkcs12 -export \
+  -inkey "$OUT/kafka.key" \
+  -in "$OUT/kafka.crt" \
+  -certfile "$OUT/ca.crt" \
+  -name kafka \
+  -out "$OUT/kafka.keystore.p12" \
+  -passout "file:$OUT/keystore-password.txt"
 
-openssl x509 -req \
-  -in mongodb.csr \
-  -CA ca.crt \
-  -CAkey ca.key \
-  -CAserial ca.srl \
-  -out mongodb.crt \
-  -days 90 \
-  -sha256 \
-  -extfile mongodb.ext
+keytool -importcert -noprompt \
+  -alias ca4-ca \
+  -file "$OUT/ca.crt" \
+  -keystore "$OUT/kafka.truststore.p12" \
+  -storetype PKCS12 \
+  -storepass:file "$OUT/truststore-password.txt"
 
-# MongoDB requires a combined certificate and key.
-cat mongodb.crt mongodb.key > mongodb.pem
+cat "$OUT/mongodb.crt" "$OUT/mongodb.key" \
+  > "$OUT/mongodb.pem"
 
-chmod 600 ca.key kafka.key mongodb.key mongodb.pem
-chmod 644 ca.crt kafka.crt mongodb.crt
+chmod 600 "$OUT"/*
 
-echo "===== TLS CERTIFICATE GENERATION COMPLETE ====="
+echo "===== KAFKA VPN CERTIFICATE ====="
+
+openssl x509 -in "$OUT/kafka.crt" \
+  -noout -ext subjectAltName
+
+echo "===== MONGODB CERTIFICATE ====="
+
+openssl x509 -in "$OUT/mongodb.crt" \
+  -noout -ext subjectAltName
+
+echo "===== TLS GENERATION: PASS ====="

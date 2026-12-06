@@ -17,7 +17,3 @@ spec:
       port: 9094
       targetPort: 9094
       protocol: TCP
-    - name: kafka-edge-tls
-      port: 9095
-      targetPort: 9095
-      protocol: TCP

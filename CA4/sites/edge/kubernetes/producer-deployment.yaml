@@ -29,7 +29,7 @@ spec:
         command:
         - sh
         - -c
-        - "until nc -z host.k3d.internal 19094; do\n  echo \"Waiting for Kafka TLS port...\"\n\
+        - "until nc -z 10.200.0.1 9095; do\n  echo \"Waiting for Kafka TLS port...\"\n\
           \  sleep 3\ndone\necho \"Kafka TLS port is reachable.\"\n"
         securityContext:
           allowPrivilegeEscalation: false
@@ -40,7 +40,7 @@ spec:
             type: RuntimeDefault
       containers:
       - name: producer
-        image: ca4-producer:ca3-extension-v1
+        image: ca4-producer:v2
         imagePullPolicy: IfNotPresent
         envFrom:
         - configMapRef:
@@ -78,8 +78,6 @@ spec:
           seccompProfile:
             type: RuntimeDefault
         env:
-        - name: KAFKA_BROKER
-          value: host.k3d.internal:19094
         - name: KAFKA_SECURITY_PROTOCOL
           value: SSL
         - name: KAFKA_SSL_CA_FILE

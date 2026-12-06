@@ -1,0 +1,25 @@
+===== CA4 TERRAFORM INTEGRATION =====
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+===== MANAGED WIREGUARD RESOURCE =====
+aws_vpc_security_group_ingress_rule.wireguard
+===== INFRASTRUCTURE SAFEGUARDS =====
+    prevent_destroy = true
+  ami                         = var.ami_id
+===== REVIEWED TERRAFORM PLAN =====
+Resources to create: 0
+Resources to update: 2
+Resources to delete: 0
+EC2 replacement: NONE
+Non-destructive plan check: PASS
+Proposed updates: NOT APPLIED
+===== TERRAFORM VPN IMPORT PREFLIGHT =====
+Existing SSH rules: 1
+Existing WireGuard rules: 1
+SSH source restriction: IPv4 /32
+WireGuard source restriction: IPv4 /32
+SSH and VPN authorized source: MATCH
+Unexpected inbound rules: NONE
+Existing WireGuard rule eligible for import: PASS
+===== VPN FIREWALL IMPORT PREFLIGHT: PASS =====
+===== TERRAFORM INTEGRATION VALIDATION: PASS =====
