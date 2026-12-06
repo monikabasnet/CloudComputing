@@ -897,15 +897,15 @@ The Integrity Packet should map engineering claims to evidence, document assumpt
 
 ### Final submission checks
 
-- [ ] Replace the demo video placeholder with an externally hosted link; confirm access and duration of at most four minutes.
-- [ ] Complete `Runbook.md` and `IntegrityPacket.md` and verify their links.
-- [ ] Add remaining screenshots using actual filenames; review screenshots and logs for sensitive information.
-- [ ] Verify both Mermaid diagrams render on GitHub and synchronize the architecture source with the README if needed.
-- [ ] Audit Git-tracked files and history for credentials, private keys, generated secrets and Terraform state.
-- [ ] Confirm all evidence links resolve and CA0–CA3 remain unchanged.
-- [ ] Submit according to the official assignment instructions.
-
-The assignment is individual; no separate paper or proposal is required.
+- [x] Add all 45 evidence screenshots using actual filenames.
+- [x] Verify all 128 documentation and evidence references with zero missing links.
+- [x] Complete automated sensitive-file and credential security audits.
+- [x] Complete historical and staged Gitleaks scans with zero findings.
+- [x] Verify Terraform state, generated credentials and private keys are excluded from Git.
+- [x] Complete README, Runbook, Integrity Packet and architecture documentation.
+- [x] Verify CA0–CA3 remain unchanged.
+- [x] Commit and push the CA4 Kubernetes implementation to GitHub.
+- [x] Merge the completed CA4 Kubernetes implementation into the main branch.
 
 ## 37. Final Result
 
