@@ -872,21 +872,9 @@ No separate architecture screenshot is required for this README because Mermaid 
 | [Corrected lifecycle](evidence/validation/lifecycle-resume-corrected.txt) | Automated stop/start recovery |
 | [Reproducibility](evidence/validation/final-reproducibility-validation.txt) | Consolidated validation scope |
 
-## 35. CA4 Assessment Coverage
 
-The following mapping uses the official CA4 rubric. It identifies evidence and remaining deliverables, not predicted grades.
 
-| Official criterion | Weight | Implementation and evidence | Remaining validation / deliverable |
-|---|---:|---|---|
-| Design & Architecture | 20% | Sections 1–7; topology rationale, CIDRs, gateways, Mermaid diagrams; screenshots 01–03 | Verify GitHub rendering |
-| Connectivity & Security | 15% | Sections 7, 13, 15–18; direct REST requests, VPN routing, TLS and firewall checks; [security suite](evidence/validation/final-security-validation.txt) | REST HTTPS and individual client authentication not established |
-| Deployment Automation | 15% | Sections 6, 8, 14, 26–30; [deployment validation](evidence/validation/deployment-automation-final.txt) | Fresh deployment and permanent teardown not tested; Terraform plan not applied |
-| Resilience & Runbooks | 25% | Sections 23–25, 28, 31; [VPN measurements](evidence/validation/vpn-failure-results.csv), [lifecycle recovery](evidence/validation/lifecycle-resume-corrected.txt) | Complete companion runbook and failure/recovery video |
-| Documentation & Usability | 10% | README, architecture, quick start, evidence index and demo link location | Add external video URL and verify links |
-| Integrity Packet (CLO7) | 15% | Sections 25, 30, 33, 36; initial failures, corrections, assumptions and recovery evidence | Complete companion Integrity Packet with source verification |
-| **Total** | **100%** | | |
-
-## 36. Integrity Packet and AI Assistance
+## 35. Integrity Packet and AI Assistance
 
 AI assistance was used during implementation, diagnostic reasoning, script refinement and documentation preparation. Proposed changes were evaluated using actual terminal output and controlled experiments. Initial failures were retained rather than overwritten to conceal unsuccessful attempts.
 
@@ -906,7 +894,7 @@ The Integrity Packet should map engineering claims to evidence, document assumpt
 - [x] Commit and push the CA4 Kubernetes implementation to GitHub.
 - [x] Merge the completed CA4 Kubernetes implementation into the main branch.
 
-## 37. Final Result
+## 36. Final Result
 
 CA4 demonstrated a functioning hybrid edge–cloud threat monitoring pipeline with secure cross-site networking, application TLS, centralized metrics and logs, operational alerting and measured recovery from controlled failures.
 
